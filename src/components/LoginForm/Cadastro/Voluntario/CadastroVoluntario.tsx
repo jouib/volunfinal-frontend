@@ -16,7 +16,7 @@ export default function Cadastro() {
   const [telefone, setTelefone] = useState('');
   const [senha, setSenha] = useState(''); // Adicionado estado para senha (apenas front)
   const [confirmarSenha, setConfirmarSenha] = useState(''); // Adicionado confirmação
-  const [fotoPerfil, setFotoPerfil] = useState<File | null>(null);
+  const [imagemPerfil, setImagemPerfil] = useState<File | null>(null);
   const [erroSenha, setErroSenha] = useState(''); // Estado para erro de senha
 
   // Pega a aba ativa pela URL (usado para título e pós-cadastro)
@@ -28,10 +28,10 @@ export default function Cadastro() {
   // Garantindo que a URL final do endpoint seja correta
   const endpoint = `${SERVER_CFG.SERVER_URL.replace(/\/$/, '')}${SERVER_CFG.API_ENDPOINTS.CADASTRO_VOLUNTARIO.startsWith('/') ? SERVER_CFG.API_ENDPOINTS.CADASTRO_VOLUNTARIO : '/' + SERVER_CFG.API_ENDPOINTS.CADASTRO_VOLUNTARIO}`;
 
-  // Função para capturar a foto do perfil
-  function handleFotoChange(event: ChangeEvent<HTMLInputElement>) {
+  // Função para capturar a imagem do perfil
+  function handleImagemChange(event: ChangeEvent<HTMLInputElement>) {
     if (event.target.files && event.target.files.length > 0) {
-      setFotoPerfil(event.target.files[0]);
+      setImagemPerfil(event.target.files[0]);
     }
   }
 
@@ -59,8 +59,8 @@ export default function Cadastro() {
     // Cria o objeto FormData (permite enviar arquivos)
     const formData = new FormData();
 
-if (fotoPerfil) { // garante que não é null
-  formData.append('fotoPerfil', fotoPerfil); // nome igual ao esperado pelo Multer
+if (imagemPerfil) { // garante que não é null
+  formData.append('imagemPerfil', imagemPerfil); // nome igual ao esperado pelo Multer
 }
 
 formData.append('cpf', cpf);
@@ -78,7 +78,7 @@ formData.append('senha', senha);
     console.log('Enviando cadastro de voluntário para:', endpoint);
     console.log('Dados do formulário (sem senha):', {
       cpf, nome, sobrenome, email, dataNascimento, endereco, telefone, username,
-      imagemPerfil: fotoPerfil ? fotoPerfil.name : 'Sem imagem'
+      imagemPerfil: imagemPerfil ? imagemPerfil.name : 'Sem imagem'
     });
 
     try {
@@ -115,7 +115,7 @@ formData.append('senha', senha);
       setTelefone('');
       setSenha('');
       setConfirmarSenha('');
-      setFotoPerfil(null);
+      setImagemPerfil(null);
       setErroSenha('');
 
       // Redireciona para a aba correspondente na tela de tabelas
@@ -254,14 +254,14 @@ formData.append('senha', senha);
           {/* Mensagem de erro da senha */}
           {erroSenha && <div className="erro-senha">{erroSenha}</div>}
 
-          <label htmlFor="fotoPerfil" className="upload-label">
-            {fotoPerfil ? fotoPerfil.name : 'Escolha sua foto de perfil'}
+          <label htmlFor="imagemPerfil" className="upload-label">
+            {imagemPerfil ? imagemPerfil.name : 'Escolha sua imagem de perfil'}
           </label>
           <input
-            id="fotoPerfil"
+            id="imagemPerfil"
             type="file"
             accept="image/*"
-            onChange={handleFotoChange}
+            onChange={handleImagemChange}
           />
 
           <button type="submit">CADASTRAR</button>
