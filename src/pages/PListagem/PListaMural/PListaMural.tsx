@@ -8,7 +8,7 @@ import CardMural from '../../../components/Card/CardMural';
 import MuralRequests from '../../../fetch/MuralRequests';
 
 // Tipagem da interface
-import MuralTrabalhosDTO from '../../../Interfaces/MuralInterface';
+import { MuralTrabalhosDTO } from '../../../Interfaces/MuralInterface';
 
 // Estilos
 import styles from './ListagemMural.module.css';
