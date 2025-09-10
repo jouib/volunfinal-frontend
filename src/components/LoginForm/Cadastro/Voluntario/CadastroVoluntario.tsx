@@ -14,97 +14,83 @@ export default function Cadastro() {
   const [endereco, setEndereco] = useState('');
   const [email, setEmail] = useState('');
   const [telefone, setTelefone] = useState('');
-  const [senha, setSenha] = useState(''); // Adicionado estado para senha (apenas front)
-  const [confirmarSenha, setConfirmarSenha] = useState(''); // Adicionado confirmação
+  const [senha, setSenha] = useState(''); // senha front
+  const [confirmarSenha, setConfirmarSenha] = useState('');
   const [imagemPerfil, setImagemPerfil] = useState<File | null>(null);
-  const [erroSenha, setErroSenha] = useState(''); // Estado para erro de senha
+  const [erroSenha, setErroSenha] = useState(''); // mensagem de erro de senha
 
-  // Pega a aba ativa pela URL (usado para título e pós-cadastro)
   const location = useLocation();
   const navigate = useNavigate();
   const searchParams = new URLSearchParams(location.search);
   const redirect = (searchParams.get('redirect') || 'voluntario').toLowerCase();
 
-  // Garantindo que a URL final do endpoint seja correta
+  // Monta URL do endpoint corretamente
   const endpoint = `${SERVER_CFG.SERVER_URL.replace(/\/$/, '')}${SERVER_CFG.API_ENDPOINTS.CADASTRO_VOLUNTARIO.startsWith('/') ? SERVER_CFG.API_ENDPOINTS.CADASTRO_VOLUNTARIO : '/' + SERVER_CFG.API_ENDPOINTS.CADASTRO_VOLUNTARIO}`;
 
-  // Função para capturar a imagem do perfil
+  // Captura imagem de perfil
   function handleImagemChange(event: ChangeEvent<HTMLInputElement>) {
     if (event.target.files && event.target.files.length > 0) {
       setImagemPerfil(event.target.files[0]);
     }
   }
 
-  // Função que envia os dados para o backend
+  // Envia formulário para backend
   async function handleSubmit(event: FormEvent) {
     event.preventDefault();
 
-    // Validação da senha (APENAS FRONTEND)
+    // Validação de senha (frontend)
     if (senha !== confirmarSenha) {
       setErroSenha('As senhas não coincidem!');
       return;
     }
-
     if (senha.length < 6) {
       setErroSenha('A senha deve ter pelo menos 6 caracteres');
       return;
     }
 
-    // Validação opcional do formato da data
+    // Validação opcional de data
     if (!/^\d{4}-\d{2}-\d{2}$/.test(dataNascimento)) {
       alert('Data de nascimento inválida. Use o formato AAAA-MM-DD.');
       return;
     }
 
-    // Cria o objeto FormData (permite enviar arquivos)
+    // Prepara FormData para envio (incluindo arquivo)
     const formData = new FormData();
+    if (imagemPerfil) formData.append('imagem_perfil', imagemPerfil);
 
-if (imagemPerfil) { // garante que não é null
-  formData.append('imagemPerfil', imagemPerfil); // nome igual ao esperado pelo Multer
-}
+    formData.append('cpf', cpf);
+    formData.append('nome', nome);
+    formData.append('sobrenome', sobrenome);
+    formData.append('dataNascimento', dataNascimento);
+    formData.append('endereco', endereco);
+    formData.append('email', email);
+    formData.append('telefone', telefone);
+    formData.append('senha', senha);
 
-formData.append('cpf', cpf);
-formData.append('username', username);
-formData.append('nome', nome);
-formData.append('sobrenome', sobrenome);
-formData.append('dataNascimento', dataNascimento);
-formData.append('endereco', endereco);
-formData.append('email', email);
-formData.append('telefone', telefone);
-formData.append('senha', senha);
-
-
-    // Debug: Mostra os dados no console (exceto senha por segurança)
-    console.log('Enviando cadastro de voluntário para:', endpoint);
-    console.log('Dados do formulário (sem senha):', {
-      cpf, nome, sobrenome, email, dataNascimento, endereco, telefone, username,
-      imagemPerfil: imagemPerfil ? imagemPerfil.name : 'Sem imagem'
-    });
+    console.log('Enviando cadastro para:', endpoint);
+    console.log('Dados (sem senha):', { cpf, nome, sobrenome, email, dataNascimento, endereco, telefone, username, imagemPerfil: imagemPerfil ? imagemPerfil.name : 'Sem imagem' });
 
     try {
       const res = await fetch(endpoint, {
         method: 'POST',
-        body: formData, // não setar Content-Type manualmente para enviar o boundary corretamente
+        body: formData, // não setar Content-Type manualmente
       });
 
-      const respostaTexto = await res.text(); // Pega a resposta como texto
+      const respostaTexto = await res.text();
       let respostaJson: any = null;
-
       try {
-        respostaJson = JSON.parse(respostaTexto); // Tenta converter para JSON se possível
-      } catch {
-        // Se não for JSON, deixa como texto puro
-      }
+        respostaJson = JSON.parse(respostaTexto);
+      } catch {}
 
       if (!res.ok) {
         console.error('Erro do servidor:', respostaJson || respostaTexto);
-        alert(`Erro ao cadastrar: ${respostaJson?.mensagem || respostaTexto || 'Erro desconhecido'}`);
+        alert(`Erro ao cadastrar: ${respostaJson?.erro || respostaTexto || 'Erro desconhecido'}`);
         return;
       }
 
-      alert(respostaJson?.mensagem || 'Cadastro de voluntário realizado com sucesso!');
+      alert(respostaJson?.mensagem || 'Cadastro realizado com sucesso!');
 
-      // Limpa os campos (incluindo os novos campos de senha)
+      // Limpa campos
       setCpf('');
       setUsername('');
       setNome('');
@@ -118,9 +104,7 @@ formData.append('senha', senha);
       setImagemPerfil(null);
       setErroSenha('');
 
-      // Redireciona para a aba correspondente na tela de tabelas
-      const abaDestino = 'voluntario';
-      navigate(`/tabelas?aba=${abaDestino}`);
+      navigate(`/tabelas?aba=voluntario`);
     } catch (error) {
       console.error('Erro completo:', error);
       alert('Erro ao cadastrar: ' + (error as Error).message);
@@ -131,138 +115,63 @@ formData.append('senha', senha);
     <>
       <Cabecalho />
       <section className="form-section">
-        {/* O título usa o redirect apenas como UX, mas o endpoint é fixo de voluntário */}
         <h3>Cadastro de {redirect.charAt(0).toUpperCase() + redirect.slice(1)}</h3>
 
         <form className="form-login" onSubmit={handleSubmit}>
           <label>
             CPF
-            <input
-              type="text"
-              placeholder="Informe o seu CPF"
-              value={cpf}
-              onChange={(e) => setCpf(e.target.value)}
-              required
-            />
+            <input type="text" placeholder="Informe o seu CPF" value={cpf} onChange={(e) => setCpf(e.target.value)} required />
           </label>
 
           <label>
             Nome de Usuário
-            <input
-              type="text"
-              placeholder="Crie um nome de usuário"
-              value={username}
-              onChange={(e) => setUsername(e.target.value)}
-              required
-            />
+            <input type="text" placeholder="Crie um nome de usuário" value={username} onChange={(e) => setUsername(e.target.value)} required />
           </label>
 
           <label>
             Nome
-            <input
-              type="text"
-              placeholder="Informe o seu primeiro nome"
-              value={nome}
-              onChange={(e) => setNome(e.target.value)}
-              required
-            />
+            <input type="text" placeholder="Informe o seu primeiro nome" value={nome} onChange={(e) => setNome(e.target.value)} required />
           </label>
 
           <label>
             Sobrenome
-            <input
-              type="text"
-              placeholder="Informe o seu sobrenome"
-              value={sobrenome}
-              onChange={(e) => setSobrenome(e.target.value)}
-              required
-            />
+            <input type="text" placeholder="Informe o seu sobrenome" value={sobrenome} onChange={(e) => setSobrenome(e.target.value)} required />
           </label>
 
           <label>
             Data de Nascimento
-            <input
-              type="date"
-              placeholder="dd/mm/aaaa"
-              value={dataNascimento}
-              onChange={(e) => setDataNascimento(e.target.value)}
-              required
-            />
+            <input type="date" placeholder="dd/mm/aaaa" value={dataNascimento} onChange={(e) => setDataNascimento(e.target.value)} required />
           </label>
 
           <label>
             Endereço
-            <input
-              type="text"
-              placeholder="Informe o seu endereço"
-              value={endereco}
-              onChange={(e) => setEndereco(e.target.value)}
-              required
-            />
+            <input type="text" placeholder="Informe o seu endereço" value={endereco} onChange={(e) => setEndereco(e.target.value)} required />
           </label>
 
           <label>
             E-mail
-            <input
-              type="email"
-              placeholder="Informe o seu e-mail"
-              value={email}
-              onChange={(e) => setEmail(e.target.value)}
-              required
-            />
+            <input type="email" placeholder="Informe o seu e-mail" value={email} onChange={(e) => setEmail(e.target.value)} required />
           </label>
 
           <label>
             Telefone
-            <input
-              type="tel"
-              placeholder="Informe o seu número de telefone"
-              value={telefone}
-              onChange={(e) => setTelefone(e.target.value)}
-              required
-            />
+            <input type="tel" placeholder="Informe o seu número de telefone" value={telefone} onChange={(e) => setTelefone(e.target.value)} required />
           </label>
 
           <label>
             Senha
-            <input
-              type="password"
-              placeholder="Crie uma senha (mínimo 6 caracteres)"
-              value={senha}
-              onChange={(e) => {
-                setSenha(e.target.value);
-                setErroSenha(''); // Limpa erro ao digitar
-              }}
-              required
-            />
+            <input type="password" placeholder="Crie uma senha (mínimo 6 caracteres)" value={senha} onChange={(e) => { setSenha(e.target.value); setErroSenha(''); }} required />
           </label>
 
           <label>
             Confirmar Senha
-            <input
-              type="password"
-              placeholder="Repita a senha"
-              value={confirmarSenha}
-              onChange={(e) => {
-                setConfirmarSenha(e.target.value);
-                setErroSenha(''); // Limpa erro ao digitar
-              }}
-              required
-            />
+            <input type="password" placeholder="Repita a senha" value={confirmarSenha} onChange={(e) => { setConfirmarSenha(e.target.value); setErroSenha(''); }} required />
           </label>
 
-          {/* Mensagem de erro da senha */}
           {erroSenha && <div className="erro-senha">{erroSenha}</div>}
 
-          <label htmlFor="imagemPerfil" className="upload-label">
-            {imagemPerfil ? imagemPerfil.name : 'Escolha sua imagem de perfil'}
-          </label>
-          <input
-            id="imagemPerfil"
-            type="file"
-            accept="image/*"
-            onChange={handleImagemChange}
-          />
+          <label htmlFor="imagemPerfil" className="upload-label">{imagemPerfil ? imagemPerfil.name : 'Escolha sua imagem de perfil'}</label>
+          <input id="imagemPerfil" type="file" accept="image/*" onChange={handleImagemChange} />
 
           <button type="submit">CADASTRAR</button>
         </form>
