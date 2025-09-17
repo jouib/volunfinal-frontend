@@ -7,17 +7,16 @@ import { SERVER_CFG } from '../../../../appConfig'; // usa os endpoints centrali
 export default function Cadastro() {
   // Estados para armazenar os dados do formulário
   const [cpf, setCpf] = useState('');
-  const [username, setUsername] = useState('');
   const [nome, setNome] = useState('');
   const [sobrenome, setSobrenome] = useState('');
   const [dataNascimento, setDataNascimento] = useState('');
   const [endereco, setEndereco] = useState('');
   const [email, setEmail] = useState('');
   const [telefone, setTelefone] = useState('');
-  const [senha, setSenha] = useState(''); // senha front
+  const [senha, setSenha] = useState('');
   const [confirmarSenha, setConfirmarSenha] = useState('');
   const [imagemPerfil, setImagemPerfil] = useState<File | null>(null);
-  const [erroSenha, setErroSenha] = useState(''); // mensagem de erro de senha
+  const [erroSenha, setErroSenha] = useState('');
 
   const location = useLocation();
   const navigate = useNavigate();
@@ -38,7 +37,7 @@ export default function Cadastro() {
   async function handleSubmit(event: FormEvent) {
     event.preventDefault();
 
-    // Validação de senha (frontend)
+    // Validação de senha
     if (senha !== confirmarSenha) {
       setErroSenha('As senhas não coincidem!');
       return;
@@ -48,15 +47,14 @@ export default function Cadastro() {
       return;
     }
 
-    // Validação opcional de data
     if (!/^\d{4}-\d{2}-\d{2}$/.test(dataNascimento)) {
       alert('Data de nascimento inválida. Use o formato AAAA-MM-DD.');
       return;
     }
 
-    // Prepara FormData para envio (incluindo arquivo)
+    // Prepara FormData (com camelCase)
     const formData = new FormData();
-    if (imagemPerfil) formData.append('imagem_perfil', imagemPerfil);
+    if (imagemPerfil) formData.append('imagemPerfil', imagemPerfil);
 
     formData.append('cpf', cpf);
     formData.append('nome', nome);
@@ -67,13 +65,10 @@ export default function Cadastro() {
     formData.append('telefone', telefone);
     formData.append('senha', senha);
 
-    console.log('Enviando cadastro para:', endpoint);
-    console.log('Dados (sem senha):', { cpf, nome, sobrenome, email, dataNascimento, endereco, telefone, username, imagemPerfil: imagemPerfil ? imagemPerfil.name : 'Sem imagem' });
-
     try {
       const res = await fetch(endpoint, {
         method: 'POST',
-        body: formData, // não setar Content-Type manualmente
+        body: formData,
       });
 
       const respostaTexto = await res.text();
@@ -83,7 +78,6 @@ export default function Cadastro() {
       } catch {}
 
       if (!res.ok) {
-        console.error('Erro do servidor:', respostaJson || respostaTexto);
         alert(`Erro ao cadastrar: ${respostaJson?.erro || respostaTexto || 'Erro desconhecido'}`);
         return;
       }
@@ -92,7 +86,6 @@ export default function Cadastro() {
 
       // Limpa campos
       setCpf('');
-      setUsername('');
       setNome('');
       setSobrenome('');
       setDataNascimento('');
@@ -106,7 +99,6 @@ export default function Cadastro() {
 
       navigate(`/tabelas?aba=voluntario`);
     } catch (error) {
-      console.error('Erro completo:', error);
       alert('Erro ao cadastrar: ' + (error as Error).message);
     }
   }
@@ -124,11 +116,6 @@ export default function Cadastro() {
           </label>
 
           <label>
-            Nome de Usuário
-            <input type="text" placeholder="Crie um nome de usuário" value={username} onChange={(e) => setUsername(e.target.value)} required />
-          </label>
-
-          <label>
             Nome
             <input type="text" placeholder="Informe o seu primeiro nome" value={nome} onChange={(e) => setNome(e.target.value)} required />
           </label>
@@ -140,7 +127,7 @@ export default function Cadastro() {
 
           <label>
             Data de Nascimento
-            <input type="date" placeholder="dd/mm/aaaa" value={dataNascimento} onChange={(e) => setDataNascimento(e.target.value)} required />
+            <input type="date" value={dataNascimento} onChange={(e) => setDataNascimento(e.target.value)} required />
           </label>
 
           <label>
