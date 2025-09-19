@@ -90,8 +90,8 @@ body {
   justify-content: center;
   width: 200px;
   height: 50px;
+  text-decoration: none;
 }
-
 
 .botao-adicionar:hover {
   background-color: #c1d3ce;

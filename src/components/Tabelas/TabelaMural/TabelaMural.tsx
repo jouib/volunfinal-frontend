@@ -35,55 +35,18 @@ function TabelaMuralTrabalhos() {
     }, []);
 
     // Separa os trabalhos recentes e concluídos
-    const trabalhosRecentes = muralTrabalhos.filter(t => t.status !== 'concluido');
-    const trabalhosConcluidos = muralTrabalhos.filter(t => t.status === 'concluido');
+    //const trabalhosRecentes = muralTrabalhos.filter(t => t.status !== 'concluido');
+    //const trabalhosConcluidos = muralTrabalhos.filter(t => t.status === 'concluido');
 
     return (
         <main className={estilo.cardsContainer}>
             {/* Título da página */}
             <h1 className={estilo['header-tabela-mural']}>Mural de Trabalhos</h1>
 
-            {/* Botão para adicionar trabalho */}
-            <div className={estilo['container-botao']}>
-                <Tooltip target="#btnAddTrabalho" content="Apenas ONGs ou sedes podem adicionar trabalhos" position="left" />
-                <Button
-                    id="btnAddTrabalho"
-                    label="Adicionar Trabalho"
-                    icon="pi pi-plus"
-                    className={estilo['botao-adicionar']}
-                    disabled={!usuarioLogado} // Só habilita se o usuário estiver logado
-                />
-            </div>
-
-            {/* Tabela de Trabalhos Recentes */}
+            {/* Tabela de Trabalhos */}
             <section className={estilo['secao-tabela']}>
-                <h2>Trabalhos Recentes</h2>
                 <DataTable
-                    value={trabalhosRecentes}
-                    paginator
-                    rows={5}
-                    rowsPerPageOptions={[5, 10, 25, 50]}
-                    paginatorLeft={paginatorLeft}
-                    paginatorRight={paginatorRight}
-                    tableStyle={{ minWidth: '50rem' }}
-                    className={estilo['data-table']}
-                >
-                    <Column field="nomeTrabalho" header="Nome do Trabalho" />
-                    <Column field="ongResponsavel" header="ONG Responsável" />
-                    <Column field="totalVoluntarios" header="Total Voluntários" />
-                    <Column
-                        field="dataInicio"
-                        header="Data de Início"
-                        body={(row) => row.dataInicio ? new Date(row.dataInicio).toLocaleDateString('pt-BR') : '-'}
-                    />
-                </DataTable>
-            </section>
-
-            {/* Tabela de Trabalhos Concluídos */}
-            <section className={estilo['secao-tabela']}>
-                <h2>Trabalhos Concluídos</h2>
-                <DataTable
-                    value={trabalhosConcluidos}
+                    value={muralTrabalhos}
                     paginator
                     rows={5}
                     rowsPerPageOptions={[5, 10, 25, 50]}

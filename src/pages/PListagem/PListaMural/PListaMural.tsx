@@ -3,8 +3,9 @@ import { APP_ROUTES } from '../../../appConfig';
 
 // Componentes reutilizáveis
 import Cabecalho from "../../../components/Cabecalho/Cabecalho";
-import CardMural from '../../../components/Card/CardMural';
+//import CardMural from '../../../components/Card/CardMural';
 
+import TabelaMuralTrabalhos from '../../../components/Tabelas/TabelaMural/TabelaMural';
 
 // Requisições
 import MuralRequests from '../../../fetch/MuralRequests';
@@ -34,7 +35,7 @@ function PListagemMural() {
 
     const indiceInicial = (paginaAtual - 1) * itensPorPagina;
     const indiceFinal = indiceInicial + itensPorPagina;
-    const trabalhosExibidos = trabalhos.slice(indiceInicial, indiceFinal);
+    //const trabalhosExibidos = trabalhos.slice(indiceInicial, indiceFinal);
     const totalPaginas = Math.ceil(trabalhos.length / itensPorPagina);
 
     const proximaPagina = () => {
@@ -54,14 +55,7 @@ function PListagemMural() {
 
             <Cabecalho />
 
-            <h1 className={styles.h1}> Trabalhos: </h1>
-
-
-            <div className={styles.cardsContainer}>
-                {trabalhosExibidos.map(trabalho => (
-                    <CardMural key={trabalho.idMuralTrabalhos} mural={trabalho} className={styles.cards} />
-                ))}
-            </div>
+            <TabelaMuralTrabalhos/>
 
             <div className={styles['botao-trabalho']}>
                 <a href={APP_ROUTES.ROUTE_CADASTRO_TRABALHO} className={styles['botao-adicionar']}>
