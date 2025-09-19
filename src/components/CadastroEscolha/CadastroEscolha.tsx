@@ -14,9 +14,7 @@ export default function CadastroEscolha() {
           <a href={APP_ROUTES.ROUTE_CADASTRO_VOLUNTARIO} className="botao-cadastro">
             Voluntário
           </a>
-          <a href={APP_ROUTES.ROUTE_CADASTRO_TRABALHO} className="botao-cadastro">
-            Trabalho
-          </a>
+         
           <a href={APP_ROUTES.ROUTE_CADASTRO_PARTICIPACAO} className="botao-cadastro">
             Participação
           </a>
@@ -29,11 +27,7 @@ export default function CadastroEscolha() {
             Inscreva-se para participar de ações e projetos sociais!
             </p>
           </div>
-          <div className="bloco-descricao">
-            <p>
-            Cadastre novos trabalhos e organize projetos da comunidade!
-            </p>
-          </div>
+      
           <div className="bloco-descricao">
             <p>
             Inscreva-se para participar de trabalhos e contribuições com a comunidade!

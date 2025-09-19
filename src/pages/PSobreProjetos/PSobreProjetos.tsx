@@ -16,10 +16,6 @@ const PSobreProjetos: React.FC = () => {
     navigate('/mural#mural-voluntario');
   };
 
-  const handleCadastroClick = () => {
-    navigate('/cadastro');
-  };
-
   return (
     <div className="pagina-projetos">
       <header className="cabecalho-pagina">
@@ -63,7 +59,6 @@ const PSobreProjetos: React.FC = () => {
               <p>Ação de limpeza de rios e lagos.</p>
               <p>Em 2020 foi criada uma missão voluntária, a poluição vem consumindo nossos rios e mares, com a sua ajuda podemos fazer um futuro melhor!</p>
             </div>
-            <button className="botao-inscrever" onClick={handleCadastroClick}>INSCREVA-SE</button>
           </div>
 
           <div className="card-projeto">
@@ -72,7 +67,6 @@ const PSobreProjetos: React.FC = () => {
               <p>Ajude biólogos no monitoramento das populações de bois!</p>
               <p>Coletando dados sobre comportamento, alimentação e migração. Sua ajuda faz a diferença!</p>
             </div>
-            <button className="botao-inscrever" onClick={handleCadastroClick}>INSCREVA-SE</button>
           </div>
 
           <div className="card-projeto">
@@ -81,7 +75,6 @@ const PSobreProjetos: React.FC = () => {
               <p>Cuidando da saúde indígena.</p>
               <p>Um trabalho importante é a práticas tradicionais de saúde, respeitando e aprendendo com indígenas para o cuidado e cura.</p>
             </div>
-            <button className="botao-inscrever" onClick={handleCadastroClick}>INSCREVA-SE</button>
           </div>
         </div>
       </div>

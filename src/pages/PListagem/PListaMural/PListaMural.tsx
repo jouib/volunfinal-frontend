@@ -1,8 +1,10 @@
 import { useEffect, useState } from 'react';
+import { APP_ROUTES } from '../../../appConfig';
 
 // Componentes reutilizáveis
 import Cabecalho from "../../../components/Cabecalho/Cabecalho";
 import CardMural from '../../../components/Card/CardMural';
+
 
 // Requisições
 import MuralRequests from '../../../fetch/MuralRequests';
@@ -42,20 +44,31 @@ function PListagemMural() {
     };
 
     const paginaAnterior = () => {
-        if (paginaAtual > 1) {
+        if (paginaAtual > 1) {  
             setPaginaAtual(paginaAtual - 1);
         }
     };
 
     return (
         <>
+
             <Cabecalho />
-            <h1 className={styles.h1}> Trabalhos Concluídos: </h1>
+
+            <h1 className={styles.h1}> Trabalhos: </h1>
+
+
             <div className={styles.cardsContainer}>
                 {trabalhosExibidos.map(trabalho => (
                     <CardMural key={trabalho.idMuralTrabalhos} mural={trabalho} className={styles.cards} />
                 ))}
             </div>
+
+            <div className={styles['botao-trabalho']}>
+                <a href={APP_ROUTES.ROUTE_CADASTRO_TRABALHO} className={styles['botao-adicionar']}>
+                    Adicionar Trabalho
+                </a>
+            </div>
+
             <div className={styles.paginacao}>
                 <Button onClick={paginaAnterior} disabled={paginaAtual === 1} className={styles.botao}>
                     <GrFormPrevious className={styles.iconBotao} />
