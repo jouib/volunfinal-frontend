@@ -38,11 +38,11 @@ function CadastroTrabalho() {
     try {
       // Faz a requisição POST para o backend
       await axios.post('http://localhost:3332/trabalho/novo', {
-        nome_trabalho: nomeTrabalho,
-        ong_responsavel: ongResponsavel,
+        nomeTrabalho: nomeTrabalho,
+        ongResponsavel: ongResponsavel,
         localizacao: localizacao,
-        data_inicio: dataInicio,
-        data_termino: dataTermino,
+        dataInicio: dataInicio,
+        dataTermino: dataTermino,
       });
 
       alert('Trabalho cadastrado com sucesso!');
