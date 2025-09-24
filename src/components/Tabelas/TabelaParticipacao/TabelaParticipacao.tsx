@@ -96,17 +96,18 @@ function TabelaParticipacao(): JSX.Element {
                     currentPageReportTemplate="{first} de {last} total {totalRecords}"
                     className={estilo['data-table']}
                 >
-                    <Column field="voluntario.nome" header="Voluntário" />
-                    <Column field="trabalho.nomeTrabalho" header="Trabalho" />
+                    <Column field="idVoluntario" header="Voluntário" />
+                    <Column field="idTrabalho" header="Trabalho" />
                     <Column field="quantidadeVagas" header="Quantidade de Vagas" />
                     <Column field="duracao" header="Duração" />
                     <Column field="atividadeTrabalho" header="Atividade do Trabalho" />
-                    <Column field="statusPartcipacaoVoluntario" header="Status da Participação" style={{ width: '15%' }} />
+                    <Column field="statusParticipacaoVoluntario" header="Status da Participação" style={{ width: '15%' }} />
                     <Column header="Ações" body={acoesTemplate} style={{ textAlign: 'center' }} />
                 </DataTable>
             </main>
         </>
     );
+
 }
 
 export default TabelaParticipacao;

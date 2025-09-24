@@ -96,7 +96,7 @@ function TabelaTrabalho(): JSX.Element {
                 >
                     {/* Colunas que representam os atributos de cada trabalho */}
                     <Column field="nomeTrabalho" header="Nome Trabalho" headerStyle={{ backgroundColor: '#FBED9B', color: '#000' }} style={{ color: '#3c1900' }} />
-                    <Column field="OngResponsavel" header="Ong Responsável" headerStyle={{ backgroundColor: '#FBED9B', color: '#000' }} style={{ color: '#3c1900' }} />
+                    <Column field="ongResponsavel" header="Ong Responsável" headerStyle={{ backgroundColor: '#FBED9B', color: '#000' }} style={{ color: '#3c1900' }} />
                     <Column field="localizacao" header="Localização" headerStyle={{ backgroundColor: '#FBED9B', color: '#000' }} style={{ color: '#3c1900' }} />
                     <Column field="dataInicio" header="Data Início" headerStyle={{ backgroundColor: '#FBED9B', color: '#000' }} style={{ color: '#3c1900' }}
                         body={(rowData) => new Date(rowData.dataInicio).toLocaleDateString('pt-BR')} />
