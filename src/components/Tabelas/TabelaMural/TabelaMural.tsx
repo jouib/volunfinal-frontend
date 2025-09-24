@@ -39,7 +39,7 @@ function TabelaMuralTrabalhos() {
     //const trabalhosConcluidos = muralTrabalhos.filter(t => t.status === 'concluido');
 
     return (
-        <main className={estilo.cardsContainer}>
+        <main className={'table-mural-container'}>
             {/* Título da página */}
             <h1 className={estilo['header-tabela-mural']}>Mural de Trabalhos</h1>
 

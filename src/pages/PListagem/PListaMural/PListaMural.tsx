@@ -35,8 +35,6 @@ function PListagemMural() {
 
     const indiceInicial = (paginaAtual - 1) * itensPorPagina;
     const indiceFinal = indiceInicial + itensPorPagina;
-    //const trabalhosExibidos = trabalhos.slice(indiceInicial, indiceFinal);
-    const totalPaginas = Math.ceil(trabalhos.length / itensPorPagina);
 
     const proximaPagina = () => {
         if (indiceFinal < trabalhos.length) {
@@ -71,9 +69,7 @@ function PListagemMural() {
                     <GrFormNext className={styles.iconBotao} />
                 </Button>
             </div>
-            <p className={styles['pagina-indicador']}>
-                Página {paginaAtual} de {totalPaginas}
-            </p>
+            
         </>
     );
 }

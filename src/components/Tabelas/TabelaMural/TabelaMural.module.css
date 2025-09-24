@@ -1,138 +1,51 @@
-@import url('https://fonts.googleapis.com/css2?family=Kablammo&display=swap');
-
-:root {
-    --primaryColor: #703d00;
-    --secondaryColor: #fef4a6;
-    --lightBackground: #fff9e9;
-    --darkColor: #4b2600;
-}
-
-/* Container principal do mural */
-.cardsContainer {
-    display: flex;
-    flex-direction: column;
-    align-items: center;
-    background-color: var(--lightBackground);
-    padding: 2rem;
-    min-height: 100vh;
-    font-family: 'Trebuchet MS', sans-serif;
-    position: relative;
-}
-
-/* Título centralizado */
-.header-tabela-mural {
-    font-family: 'Kablammo', cursive;
-    font-size: 2.5rem;
-    color: var(--primaryColor);
-    text-align: center;
-    margin: 2rem 0;
-}
-
-/* Container do botão no canto superior direito */
-.container-botao {
-    position: absolute;
-    top: 2rem;
-    right: 2rem;
-}
-
-/* Botão de adicionar trabalho */
-.botao-adicionar {
-    background-color: var(--primaryColor) !important;
-    border: none !important;
-    color: white !important;
-    font-weight: bold;
-    padding: 0.8rem 1.2rem;
-    border-radius: 5px;
-    transition: background-color 0.3s ease;
-}
-
-.botao-adicionar:hover {
-    background-color: var(--darkColor) !important;
-}
-
-/* Seções de tabela */
-.secao-tabela {
-    width: 100%;
+/* Container da tabela de Trabalhos */
+.table-mural-container {
+    width: 90%;
     max-width: 1000px;
-    margin-bottom: 3rem;
-}
+    margin: 2rem auto; /* centraliza a tabela */
+    background-color: #fff9e6;
+    border: 2px solid #3c1900;
+    border-radius: 10px;
+    padding: 1rem;
+    box-shadow: 0 4px 8px rgba(0,0,0,0.1);
+    font-family: Arial, sans-serif;
 
-/* Subtítulos das seções */
-.secao-tabela h2 {
-    font-size: 1.8rem;
-    color: var(--darkColor);
-    text-align: left;
-    margin-bottom: 1rem;
-    border-left: 6px solid var(--primaryColor);
-    padding-left: 0.6rem;
-}
-
-/* Tabela PrimeReact */
-.data-table {
-    width: 100%;
-    border: 2px solid var(--primaryColor);
-    border-radius: 5px;
-    overflow: hidden;
-    background-color: white;
 }
 
 /* Cabeçalho da tabela */
-.data-table .p-datatable-thead > tr > th {
-    background-color: var(--secondaryColor);
-    color: #000;
-    text-align: center;
-    font-weight: bold;
-    border: 1px solid var(--primaryColor);
-}
-
-/* Células da tabela */
-.data-table .p-datatable-tbody > tr > td {
-    text-align: center;
-    border: 1px solid var(--primaryColor);
-}
-
-/* Botões da paginação */
-.botao {
-    background-color: transparent !important;
-    border: none !important;
-    cursor: pointer;
-}
-
-.botao:hover {
-    background-color: transparent;
-}
-
-/* Ícones da paginação */
-.iconBotao {
-    color: var(--primaryColor);
+.header-tabela-mural {
+    margin-top: 3rem;
     font-size: 2rem;
-    transition: color 0.2s ease;
+    color: #661800;
+    text-align: center;
+    margin-bottom: 1.5rem;
+    font-family: 'Kablammo', cursive;
 }
 
-.iconBotao:hover {
-    color: var(--darkColor);
+/* DataTable estilizada */
+.data-table {
+    width: 100%;
+    border-collapse: collapse;
+    background-color: #fff9e6;
+    margin: 0 auto;
 }
 
-/* Responsividade */
-@media screen and (max-width: 768px) {
-    .header-tabela-mural {
-        font-size: 1.8rem;
-    }
+/* Cabeçalho das colunas */
+.data-table thead th {
+    background-color: #FBED9B;
+    color: #000;
+    font-weight: bold;
+    text-align: center;
+    padding: 0.8rem;
+    border: 1px solid #3c1900;
+    border-radius: 4px 4px 0 0;
+}
 
-    .secao-tabela h2 {
-        font-size: 1.4rem;
-    }
-
-    .data-table {
-        font-size: 0.9rem;
-    }
-
-    .iconBotao {
-        font-size: 1.5rem;
-    }
-
-    .container-botao {
-        top: 1rem;
-        right: 1rem;
-    }
+/* Corpo da tabela */
+.data-table tbody td {
+    padding: 0.7rem;
+    text-align: center;
+    color: #3c1900;
+    border: 1px solid #3c1900;
+    background-color: #fff9e6;
 }
