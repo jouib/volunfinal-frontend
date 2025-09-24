@@ -30,12 +30,14 @@ export default function CadastroParticipacao() {
     }
 
     const novaParticipacao = {
-      idTrabalho: Number(idTrabalho), // Converte para número
-      idVoluntario: Number(idVoluntario), // Converte para número
-      quantidadeVagas: Number(quantidadeVagas), // Converte para número
-      duracao: duracao.trim(), // Remove espaços extras
-      atividadeTrabalho: atividadeTrabalho.trim(), // Remove espaços extras
+      idTrabalho: Number(idTrabalho),
+      idVoluntario: Number(idVoluntario),
+      quantidadeVagas: Number(quantidadeVagas),
+      duracao: duracao.trim(),
+      atividadeTrabalho: atividadeTrabalho.trim(),
     };
+
+    console.log('Dados enviados:', novaParticipacao); // log para debug
 
     try {
       const res = await fetch('http://localhost:3332/participacao/novo', {
@@ -48,7 +50,7 @@ export default function CadastroParticipacao() {
 
       if (!res.ok) {
         const errorText = await res.text();
-        console.error('Erro do servidor:', errorText);
+        console.error('Erro do servidor:', res.status, errorText);
         throw new Error(errorText || 'Erro ao cadastrar participação');
       }
 
@@ -61,6 +63,7 @@ export default function CadastroParticipacao() {
       setDuracao('');
       setAtividadeTrabalho('');
 
+      // Redireciona
       navigate('/tabelas?aba=participacao');
     } catch (error) {
       console.error('Erro completo:', error);
