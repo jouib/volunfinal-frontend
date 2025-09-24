@@ -100,6 +100,11 @@ function CadastroTrabalho() {
               <option value="Mãos que curam">Mãos que curam</option>
               <option value="H2Somos">H2Somos</option>
               <option value="Verde para o Futuro">Verde para o Futuro</option>
+              <option value="Criança Feliz">Criança Feliz</option>
+              <option value="Amor em Ação">Amor em Ação</option>
+              <option value="Sorrisos Brilhantes">Sorrisos Brilhantes</option>
+              <option value="Cidadania Ativa">Cidadania Ativa</option>
+              <option value="Outros">Outro</option>
             </select>
           </div>
 
@@ -117,6 +122,11 @@ function CadastroTrabalho() {
               <option value="Belo Horizonte - BH">Belo Horizonte - BH</option>
               <option value="Rio Grande do Sul - RS">Rio Grande do Sul - RS</option>
               <option value="Curitiba - PR">Curitiba - PR</option>
+              <option value="Salvador - BA">Salvador - BA</option>
+              <option value="Fortaleza - CE">Fortaleza - CE</option>
+              <option value="Recife - PE">Recife - PE</option>
+              <option value="Porto Alegre - POA">Porto Alegre - POA</option>
+              <option value="Outros">Outro</option>
             </select>
           </div>
 
