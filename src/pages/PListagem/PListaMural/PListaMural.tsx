@@ -25,11 +25,12 @@ function PListagemMural() {
     const [paginaAtual, setPaginaAtual] = useState(1);
     const itensPorPagina = 4;
 
+    const fetchTrabalhos = async () => {
+        const lista = await MuralRequests.listarMuralTrabalhos();
+        setTrabalhos(Array.isArray(lista) ? lista : []);
+    };
+
     useEffect(() => {
-        const fetchTrabalhos = async () => {
-            const lista = await MuralRequests.listarMuralTrabalhos();
-            setTrabalhos(Array.isArray(lista) ? lista : []);
-        };
         fetchTrabalhos();
     }, []);
 
