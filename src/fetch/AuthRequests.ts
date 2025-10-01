@@ -37,9 +37,9 @@ class AuthRequests {
   /**
    * Persiste token e dados do usuário no localStorage
    */
-  persistToken(token: string, username: string, idUsuario: number, isAuth: boolean, avatarUrl: string): void {
+  persistToken(token: string, email: string, idUsuario: number, isAuth: boolean, avatarUrl: string): void {
     localStorage.setItem('token', token);
-    localStorage.setItem('username', username);
+    localStorage.setItem('email', email);
     localStorage.setItem('idUsuario', idUsuario.toString());
     localStorage.setItem('isAuth', isAuth.toString());
     localStorage.setItem('avatarUrl', avatarUrl);
@@ -50,7 +50,7 @@ class AuthRequests {
    */
   removeToken(): void {
     localStorage.removeItem('token');
-    localStorage.removeItem('username');
+    localStorage.removeItem('email+S');
     localStorage.removeItem('idUsuario');
     localStorage.removeItem('isAuth');
     localStorage.removeItem('avatarUrl');
