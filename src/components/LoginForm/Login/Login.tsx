@@ -29,35 +29,42 @@ function LoginForm(): JSX.Element {
         <section className={estilo['form-section']}>
             <h3>LOGIN</h3>
             <form className={estilo['form-login']} onSubmit={handleSubmit}>
-                <label>
-                    Email
+                
+                {/* Campo de Email */}
+                <div className={estilo['input-group']}>
+                    <label htmlFor="email">Email</label>
                     <input 
+                        id="email"
                         type="email"
-                        placeholder='Informe o seu email'
-                        className={estilo['input-email-login']}
+                        placeholder="Informe o seu email"
                         value={email}
                         onChange={(e) => setEmail(e.target.value)}
                         required
-                    />    
-                </label>
+                    />
+                </div>
 
-                <label>
-                    Senha
+                {/* Campo de Senha */}
+                <div className={estilo['input-group']}>
+                    <label htmlFor="senha">Senha</label>
                     <input 
+                        id="senha"
                         type="password"
-                        placeholder='Informe sua senha'
-                        className={estilo['input-password-login']}
+                        placeholder="Informe sua senha"
                         value={senha}
                         onChange={(e) => setSenha(e.target.value)}
                         required
-                    />    
-                </label>
+                    />
+                </div>
 
-                <input 
-                    type="submit"
-                    value="Entrar"
-                    className={estilo['input-button-login']}
-                />
+                {/* Botão de login */}
+                <button type="submit" className={estilo['login-button']}>
+                    Entrar
+                </button>
+
+                {/* Link para criar conta */}
+                <p className={estilo['texto-criar-conta']}>
+                    Não tem conta? <span className={estilo['link-criar-conta']}>Crie agora</span>
+                </p>
             </form>
         </section>
     );

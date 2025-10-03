@@ -84,7 +84,7 @@ export default function Cadastro() {
 
       alert(respostaJson?.mensagem || 'Cadastro realizado com sucesso!');
 
-      // Limpa campos
+      // Limpa campos após sucesso
       setCpf('');
       setNome('');
       setSobrenome('');

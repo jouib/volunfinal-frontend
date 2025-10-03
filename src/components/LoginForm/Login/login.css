@@ -18,7 +18,6 @@ h3 {
   color: #4c1b00;
 }
 
-
 /* Formulário */
 .form-login {
     background-color: #e3ccb9;
@@ -32,18 +31,8 @@ h3 {
     gap: 1.5rem;
 }
 
-/* Título LOGIN */
-.form-login h2 {
-    font-family: 'Kablammo', cursive;
-    color: #5b2a26;
-    font-size: 26px;
-    text-align: center;
-    margin-bottom: 1rem;
-}
-
-/* Campos de input (email e senha) */
-.input-email-login,
-.input-password {
+/* Grupos de input (email e senha) */
+.input-group {
     display: flex;
     flex-direction: column;
     gap: 0.3rem;
@@ -51,9 +40,7 @@ h3 {
     color: #5b2a26;
 }
 
-/* Estilo dos inputs */
-.input-email-login input,
-.input-password input {
+.input-group input {
     padding: 0.6rem 1rem;
     border-radius: 10px;
     border: 1px solid #5b2a26;
@@ -83,21 +70,21 @@ h3 {
     background-color: #3e1a15;
 }
 
+/* Texto criar conta */
 .texto-criar-conta {
     margin-top: 1rem;
     font-size: 14px;
     color: #5b2a26;
     text-align: center;
-  }
-  
-  .link-criar-conta {
+}
+
+.link-criar-conta {
     color: #5b2a26;
     font-weight: bold;
     text-decoration: underline;
     cursor: pointer;
-  }
-  
-  .link-criar-conta:hover {
+}
+
+.link-criar-conta:hover {
     color: #3e1a15;
-  }
-  
+}
