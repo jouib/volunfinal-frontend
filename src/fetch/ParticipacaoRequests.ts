@@ -54,6 +54,77 @@ class ParticipacaoRequests {
             return null;
         }
     }
+
+    async enviaFormularioParticipacao(formParticipacao: string): Promise<boolean> {
+        const token = localStorage.getItem('token'); // recupera o token do localStorage
+        try {
+            const respostaAPI = await fetch(`${this.serverURL}${this.routeCadastraParticipacao}`, {
+                method: 'POST',
+                headers: {
+                    'Content-Type': 'application/json',
+                    'x-access-token': `${token}`
+                },
+                body: formParticipacao
+            });
+
+            if(!respostaAPI.ok) {
+                throw new Error('Erro ao fazer requisição com o servidor.');
+            }
+
+            return true;
+        } catch (error) {
+            console.error(`Erro ao enviar o formulário. ${error}`);
+            return false;
+        }
+    }
+
+    async removerParticipacao (idParticipacao: number): Promise<boolean> {
+        const token = localStorage.getItem('token');
+
+        try {
+            const respostaAPI = await fetch(`${this.serverURL}${this.routeRemoveParticipacao}?idParticipacao=${idParticipacao}`, {
+                method: 'PUT',
+                headers: {
+                    'Content-Type': 'application/json',
+                    'x-access-token': `${token}`
+                },
+            });
+            if(!respostaAPI.ok) {
+                throw new Error('Erro ao fazer requisição com a API.');
+            }
+
+            return true;
+        }
+        catch (error) {
+            console.error(`Erro ao fazer solições. ${error}`);
+            return false;
+        }
+    }
+
+    async atualizarParticipacao (formParticipacao: ParticipacaoDTO): Promise<boolean> {
+        const token = localStorage.getItem('token');
+
+        try {
+            const respostaAPI = await fetch(`${this.serverURL}${this.routeAtualizaParticipacao} ?idParticipacao=${formParticipacao.idParticipacao}`, {
+                method: 'PUT',
+                headers: {
+                    'Content-Type': 'application/json',
+                    'x-access-token': `${token}`
+                },
+                body: JSON.stringify(formParticipacao)
+            });
+
+            if(!respostaAPI.ok) {
+                throw new Error('Erro ao fazer requisição com o servidor.');
+            }
+
+            return true;
+
+        } catch (error) {
+            console.error(`Erro ao enviar requisição.${error}`);
+            return false;
+        }
+    }
 }
 
 // Exporta a classe já instanciada, pronta para ser utilizada em outras partes do sistema

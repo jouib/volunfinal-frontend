@@ -34,8 +34,9 @@ export const APP_ROUTES = {
 export const SERVER_CFG = {
   SERVER_URL: 'http://localhost:3332', // URL base da API
   API_ENDPOINTS: {
-    CADASTRO_VOLUNTARIO: '/voluntario/novo',
-    CADASTRO_TRABALHO: '/trabalho/novo',
-    CADASTRO_PARTICIPACAO: '/participacao/novo',
+    CADASTRO_VOLUNTARIO: '/cadastro/voluntario',
+    CADASTRO_TRABALHO: '/cadastro/trabalho',
+    CADASTRO_PARTICIPACAO: '/cadastro/participacao',
+
   },
 };

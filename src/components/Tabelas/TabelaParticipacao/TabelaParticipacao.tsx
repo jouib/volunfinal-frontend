@@ -34,24 +34,22 @@ function TabelaParticipacao(): JSX.Element {
         fetchParticipacoes();
     }, []);
 
-    // Função para renderizar os botões de ação (Editar e Excluir)
-    const acoesTemplate = (rowData: any) => {
-        return (
-            <div className={estilo['td-acoes']}>
-                <button
-                    className={`${estilo['acao-btn']} ${estilo['editar-btn']}`}
-                    onClick={() => console.log('Editar', rowData.id)}
-                >
-                    Editar
-                </button>
-                <button
-                    className={`${estilo['acao-btn']} ${estilo['excluir-btn']}`}
-                    onClick={() => console.log('Excluir', rowData.id)}
-                >
-                    Excluir
-                </button>
-            </div>
+    // Função para deletar uma participação
+    const deletar = async (participacao: ParticipacaoDTO) => {
+        const confirmar = window.confirm(
+            `Tem certeza que deseja remover a participacao ${participacao.idParticipacao}?`
         );
+
+        if (confirmar && typeof participacao.idParticipacao === 'number') {
+            const removido = await ParticipacaoRequests.removerParticipacao(participacao.idTrabalho);
+            if (removido) {
+                window.location.reload();
+            } else {
+                alert('Erro ao remover participação.');
+            }
+        } else {
+            alert('ID da participação inválido.');
+        }
     };
 
     return (
@@ -72,17 +70,12 @@ function TabelaParticipacao(): JSX.Element {
                 {/* Botões Adicionar e Voltar */}
                 <div className={estilo['acoes-tabela']}>
                     <button
-                        className={estilo['adicionar']}
-                        onClick={() => console.log('Adicionar participação')}
+                       className={estilo['adicionar']}
+                       onClick={() => window.location.href = '/cadastro/participacao' }
                     >
-                        Adicionar
+                    Adicionar 
                     </button>
-                    <button
-                        className={estilo['voltar']}
-                        onClick={() => window.history.back()}
-                    >
-                        Voltar
-                    </button>
+                    <button className={estilo['voltar']} onClick={() => window.location.href = '/tabelas'}>Voltar</button>
                 </div>
 
                 {/* Tabela de Participações */}
@@ -102,7 +95,18 @@ function TabelaParticipacao(): JSX.Element {
                     <Column field="duracao" header="Duração" />
                     <Column field="atividadeTrabalho" header="Atividade do Trabalho" />
                     <Column field="statusParticipacaoVoluntario" header="Status da Participação" style={{ width: '15%' }} />
-                    <Column header="Ações" body={acoesTemplate} style={{ textAlign: 'center' }} />
+                    <Column header="Ações" 
+                        headerStyle={{ backgroundColor: '#FBED9B', color: '#000' }}
+                        style={{ width: '15%', color: '#3c1900', textAlign: 'center' }}
+                        body={(rowData) => (
+                            <button
+                                style={{ width: '100%' }}
+                                onClick={() => deletar(rowData)}
+                            >
+                                DELETAR
+                            </button>
+                        )}
+                    />
                 </DataTable>
             </main>
         </>
