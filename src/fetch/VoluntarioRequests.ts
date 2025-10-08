@@ -92,6 +92,82 @@ class VoluntarioRequests {
             return null;
         }
     }
+
+    /**
+     * Envia os dados do formulário voluntário para a API 
+     * @param formVoluntario Objeto com os valores do formulário
+     * @returns **true** se cadastro com sucesso, **false** se falha
+     */
+    async enviaFormularioVoluntario(formVoluntario: string): Promise<boolean> {
+        const token = localStorage.getItem('token'); // recupera o token do localStorage
+        try {
+            const respostaAPI = await fetch(`${this.serverURL}${this.routeCadastraVoluntario}`, {
+                method: 'POST',
+                headers: {
+                    'Content-Type': 'application/json',
+                    'x-access-token': `${token}`
+                },
+                body: formVoluntario
+            });
+
+            if(!respostaAPI.ok) {
+                throw new Error('Erro ao fazer requisição com o servidor.');
+            }
+
+            return true;
+        } catch (error) {
+            console.error(`Erro ao enviar o formulário. ${error}`);
+            return false;
+        }
+    }
+
+    async removerVoluntario (idVoluntario: number): Promise<boolean> {
+        const token = localStorage.getItem('token');
+
+        try {
+            const respostaAPI = await fetch(`${this.serverURL}${this.routeRemoveVoluntario}?idVoluntario=${idVoluntario}`, {
+                method: 'PUT',
+                headers: {
+                    'Content-Type': 'application/json',
+                    'x-access-token': `${token}`
+                },
+            });
+            if(!respostaAPI.ok) {
+                throw new Error('Erro ao fazer requisição com a API.');
+            }
+
+            return true;
+        }
+        catch (error) {
+            console.error(`Erro ao fazer solições. ${error}`);
+            return false;
+        }
+    }
+
+    async atualizarVoluntario (formVoluntario: VoluntarioDTO): Promise<boolean> {
+        const token = localStorage.getItem('token');
+
+        try {
+            const respostaAPI = await fetch(`${this.serverURL}${this.routeAtualizaVoluntario} ?idVoluntario=${formVoluntario.idVoluntario}`, {
+                method: 'PUT',
+                headers: {
+                    'Content-Type': 'application/json',
+                    'x-access-token': `${token}`
+                },
+                body: JSON.stringify(formVoluntario)
+            });
+
+            if(!respostaAPI.ok) {
+                throw new Error('Erro ao fazer requisição com o servidor.');
+            }
+
+            return true;
+
+        } catch (error) {
+            console.error(`Erro ao enviar requisição.${error}`);
+            return false;
+        }
+    }
 }
 
 // Exporta a classe já instanciando um objeto da mesma

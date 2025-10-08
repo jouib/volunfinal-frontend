@@ -10,6 +10,7 @@ import estilo from './TabelaVoluntario.module.css';
 import VoluntarioDTO from '../../../Interfaces/VoluntarioInterface';
 //Importa o cabecalho
 import Cabecalho from '../../Cabecalho/Cabecalho'
+import { APP_ROUTES } from '../../../appConfig';
 
 /**
  * Componente que exibe uma tabela com os dados dos voluntarios.
@@ -36,6 +37,24 @@ function TabelaVoluntario(): JSX.Element {
         fetchVoluntarios();  // Executa a função de busca
     }, []); // Array vazio garante que será executado apenas uma vez (montagem do componente)
 
+
+    const deletar = async (voluntario: VoluntarioDTO) => {
+        const confirmar = window.confirm(`Tem certeza que deseja remover o voluntário ${voluntario.nome} ${voluntario.sobrenome}?`);
+
+
+        if(confirmar && typeof voluntario.idVoluntario === 'number') {
+            const removido = await VoluntarioRequests.removerVoluntario(voluntario.idVoluntario);
+            if(removido) {
+                window.location.reload(); // atualizar página
+            } else {
+                alert('Erro ao remover voluntário');
+            }
+        } else {
+            alert('ID do Voluntário inválido.')
+        }
+    }
+
+
     /**
      * Função que será chamada ao clicar no botão "Editar"
      * Por enquanto apenas exibe o ID no console
@@ -57,6 +76,14 @@ function TabelaVoluntario(): JSX.Element {
     return (
         <>
             <Cabecalho />
+
+            <a
+                href={APP_ROUTES.ROUTE_CADASTRO_VOLUNTARIO}
+                className={estilo['anc-pag-cadastro']}
+            >
+                CADASTRAR VOLUNTÁRIO
+            </a>
+
             {/* Botões de navegação entre tabelas */}
             <div className={estilo['botoes-tabelas']}>
                 <button onClick={() => window.location.href = '/tabelas?aba=voluntario'}>Voluntários</button>
@@ -121,15 +148,20 @@ function TabelaVoluntario(): JSX.Element {
 
                     {/* Coluna de ações (Editar e Excluir) */}
                     <Column
-                        header="Ações"
-                        headerStyle={{ backgroundColor: '#FBED9B', color: '#000'}}
-                        body={(rowData) => (
-                            <div className={estilo['td-acoes']}>
-                                <button className={estilo['editar']} onClick={() => editarVoluntario(rowData.id)}>Editar</button>
-                                <button className={estilo['excluir']} onClick={() => excluirVoluntario(rowData.id)}>Excluir</button>
-                            </div>
+                      field="idAluno"
+                      header="Ações"
+                      headerStyle={{ backgroundColor: '#FBED9B', color: '#000' }}
+                      body={(rowdata) => (
+                          <>
+                              <button style={{width: '100%'}}
+                                      onClick={() => deletar(rowdata)}
+                              >DELETAR</button>
+                              
+                              {/*<button style={{width: '100%'}}
+                                      onClick={() => atualizar(rowdata)}
+                              >ATUALIZAR</button>*/}
+                          </>                          
                         )}
-                        style={{ width: '15%' }}
                     />
                 </DataTable>
             </main>
