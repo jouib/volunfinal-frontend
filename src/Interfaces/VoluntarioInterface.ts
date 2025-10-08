@@ -2,6 +2,7 @@
  * Interface para representar os dados do voluntario recebidos da API
  */
 interface VoluntarioDTO {
+    id: number;
     idVoluntario: number;
     cpf: string;               // CPF do voluntário (identificação única)
     nome: string;              // Nome do voluntário

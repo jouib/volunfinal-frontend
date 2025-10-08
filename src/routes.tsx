@@ -23,6 +23,7 @@ import CadastroVoluntario from './components/LoginForm/Cadastro/Voluntario/Cadas
 import CadastroParticipacao from './components/LoginForm/Cadastro/Participacao/CadastroParticipacao';
 import CadastroTrabalho from './components/LoginForm/Cadastro/Trabalho/CadastroTrabalho';
 import TabelasAbas from './components/Tabelas/TabelaAba';
+import PrivateRoute from './components/PrivateRoute/PrivateLogin';
 
 /**
  * Componente que contém todas as rotas da aplicação
@@ -31,7 +32,7 @@ function AppRoutes(): JSX.Element {
   return (
     <BrowserRouter>
       <Routes>
-        {/* Rotas principais */}
+        {/* Rotas públicas */}
         <Route path={APP_ROUTES.ROUTE_HOME} element={<PHome />} />
         <Route path={APP_ROUTES.ROUTE_ACESSO} element={<Acesso />} />
         <Route path={APP_ROUTES.ROUTE_LOGIN} element={<PLogin />} />
@@ -42,16 +43,33 @@ function AppRoutes(): JSX.Element {
         <Route path={APP_ROUTES.ROUTE_CADASTRO_TRABALHO} element={<CadastroTrabalho />} />
         <Route path={APP_ROUTES.ROUTE_CADASTRO_PARTICIPACAO} element={<CadastroParticipacao />} />
 
-        {/* Rotas de listagem */}
-        <Route path={APP_ROUTES.ROUTE_LISTAGEM_VOLUNTARIOS} element={<PListaVoluntarios />} />
-        <Route path={APP_ROUTES.ROUTE_LISTAGEM_PARTICIPACAO} element={<PListaParticipacao />} />
-        <Route path={APP_ROUTES.ROUTE_LISTAGEM_TRABALHO} element={<PListagemTrabalhos />} />
-        <Route path={APP_ROUTES.ROUTE_LISTAGEM_MURAL} element={<PListagemMural />} />
+        {/* Rotas protegidas */}
+        <Route 
+          path={APP_ROUTES.ROUTE_LISTAGEM_VOLUNTARIOS} 
+          element={<PrivateRoute><PListaVoluntarios /></PrivateRoute>} 
+        />
+        <Route 
+          path={APP_ROUTES.ROUTE_LISTAGEM_PARTICIPACAO} 
+          element={<PrivateRoute><PListaParticipacao /></PrivateRoute>} 
+        />
+        <Route 
+          path={APP_ROUTES.ROUTE_LISTAGEM_TRABALHO} 
+          element={<PrivateRoute><PListagemTrabalhos /></PrivateRoute>} 
+        />
+        <Route 
+          path={APP_ROUTES.ROUTE_LISTAGEM_MURAL} 
+          element={<PrivateRoute><PListagemMural /></PrivateRoute>} 
+        />
+        <Route 
+          path={APP_ROUTES.ROUTE_TABELAS} 
+          element={<PrivateRoute><TabelasAbas /></PrivateRoute>} 
+        />
 
         {/* Outras rotas */}
-        <Route path={APP_ROUTES.ROUTE_TABELAS} element={<TabelasAbas />} />
         <Route path={APP_ROUTES.ROUTE_SOBRE_PROJETOS} element={<PSobreProjetos />} />
-        <Route path="/perfil" element={<UserPerfil />} />
+        <Route path="/perfil" element={<PrivateRoute><UserPerfil /></PrivateRoute>} />
+        <Route path={APP_ROUTES.ROUTE_PERFIL} element={<UserPerfil />} />
+
       </Routes>
     </BrowserRouter>
   );

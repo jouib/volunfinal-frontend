@@ -1,62 +1,105 @@
-// Importa os hooks e componentes necessários
-import { JSX, useEffect, useState } from 'react'; // Hooks do React para trabalhar com estado e efeitos colaterais
-// Importa os componentes da biblioteca PrimeReact
+import { JSX, useEffect, useState } from 'react';
 import { DataTable } from 'primereact/datatable';
 import { Column } from 'primereact/column';
-// Importa o serviço responsável pelas requisições relacionadas a voluntarios
 import VoluntarioRequests from '../../../fetch/VoluntarioRequests';
-// Importa o arquivo CSS com estilos específicos para este componente
 import estilo from './TabelaVoluntario.module.css'; 
 import VoluntarioDTO from '../../../Interfaces/VoluntarioInterface';
-//Importa o cabecalho
-import Cabecalho from '../../Cabecalho/Cabecalho'
+import Cabecalho from '../../Cabecalho/Cabecalho';
 
 /**
- * Componente que exibe uma tabela com os dados dos voluntarios.
- * Os dados são carregados da API assim que o componente é montado na tela.
+ * Componente que exibe a tabela de voluntários.
+ * Permite listar, editar inline e excluir voluntários diretamente na tabela.
  */
 function TabelaVoluntario(): JSX.Element {
-    // Hook useState: cria uma variável de estado chamada `voluntarios` para armazenar os dados dos voluntarios
+    // Estado que armazena a lista de voluntários
     const [voluntarios, setVoluntarios] = useState<VoluntarioDTO[]>([]);
+    // Estado que indica qual voluntário está sendo editado
+    const [editingId, setEditingId] = useState<number | null>(null);
+    // Estado que armazena os dados editados antes de salvar
+    const [editedVoluntario, setEditedVoluntario] = useState<Partial<VoluntarioDTO>>({});
 
     /**
-     * Hook useEffect: executa a função `fetchVoluntarios` assim que o componente for renderizado.
-     * A função busca os voluntarios na API e armazena no estado.
+     * useEffect que carrega os voluntários da API quando o componente é montado
      */
     useEffect(() => {
-        const fetchVoluntarios = async () => {   // função para fazer a consulta de voluntarios
+        const fetchVoluntarios = async () => {
             try {
-                const listaDeVoluntarios = await VoluntarioRequests.listarVoluntario(); // Requisição à API
-                setVoluntarios(Array.isArray(listaDeVoluntarios) ? listaDeVoluntarios : []); // Atualiza o estado com os dados
+                const lista = await VoluntarioRequests.listarVoluntario(); // Busca todos os voluntários
+                setVoluntarios(Array.isArray(lista) ? lista : []); // Atualiza o estado
             } catch (error) {
-                console.error(`Erro ao buscar voluntarios: ${error}`); // Exibe erro no console se a requisição falhar
+                console.error('Erro ao buscar voluntários:', error);
             }
         };
-
-        fetchVoluntarios();  // Executa a função de busca
-    }, []); // Array vazio garante que será executado apenas uma vez (montagem do componente)
+        fetchVoluntarios();
+    }, []);
 
     /**
-     * Função que será chamada ao clicar no botão "Editar"
-     * Por enquanto apenas exibe o ID no console
+     * Função que exclui um voluntário
+     * @param id ID do voluntário a ser excluído
      */
-    const editarVoluntario = (id: number) => {
-        console.log(`Editar voluntário com ID: ${id}`);
-        // Aqui você pode redirecionar para a página de edição
+    const excluirVoluntario = async (id: number) => {
+        if (!window.confirm('Tem certeza que deseja excluir este voluntário?')) return;
+
+        try {
+            await VoluntarioRequests.excluirVoluntario(id); // Chama a API
+            setVoluntarios(prev => prev.filter(v => v.id !== id)); // Atualiza o estado removendo o voluntário
+        } catch (error) {
+            console.error('Erro ao excluir voluntário:', error);
+            alert('Erro ao excluir voluntário. Tente novamente.');
+        }
     };
 
     /**
-     * Função que será chamada ao clicar no botão "Excluir"
-     * Por enquanto apenas exibe o ID no console
+     * Função que inicia a edição de um voluntário
+     * @param vol Voluntário a ser editado
      */
-    const excluirVoluntario = (id: number) => {
-        console.log(`Excluir voluntário com ID: ${id}`);
-        // Aqui você pode chamar a API para excluir o voluntário
+    const iniciarEdicao = (vol: VoluntarioDTO) => {
+        setEditingId(vol.id); // Define o ID que está em edição
+        setEditedVoluntario({ ...vol }); // Preenche os dados atuais para edição
     };
+
+    /**
+     * Função que cancela a edição
+     */
+    const cancelarEdicao = () => {
+        setEditingId(null); // Nenhum voluntário em edição
+        setEditedVoluntario({}); // Limpa dados editados
+    };
+
+    /**
+     * Função que salva as alterações de um voluntário
+     * @param id ID do voluntário a ser atualizado
+     */
+    const salvarEdicao = async (id: number) => {
+        try {
+            await VoluntarioRequests.atualizarVoluntario(id, editedVoluntario); // Atualiza via API
+            setVoluntarios(prev =>
+                prev.map(v => (v.id === id ? { ...v, ...editedVoluntario } as VoluntarioDTO : v)) // Atualiza o estado local
+            );
+            cancelarEdicao(); // Sai do modo edição
+        } catch (error) {
+            console.error('Erro ao atualizar voluntário:', error);
+            alert('Erro ao atualizar voluntário. Tente novamente.');
+        }
+    };
+
+    /**
+     * Função que renderiza um input para edição inline
+     * @param field Nome do campo do voluntário
+     * @param rowData Dados do voluntário
+     */
+    const renderInput = (field: keyof VoluntarioDTO, rowData: VoluntarioDTO) => (
+        <input
+            type="text"
+            value={(editedVoluntario[field] as string) || ''}
+            onChange={e => setEditedVoluntario(prev => ({ ...prev, [field]: e.target.value }))}
+        />
+    );
 
     return (
         <>
             <Cabecalho />
+
             {/* Botões de navegação entre tabelas */}
             <div className={estilo['botoes-tabelas']}>
                 <button onClick={() => window.location.href = '/tabelas?aba=voluntario'}>Voluntários</button>
@@ -71,65 +114,91 @@ function TabelaVoluntario(): JSX.Element {
                     <button className={estilo['voltar']} onClick={() => window.location.href = '/tabelas'}>Voltar</button>
                 </div>
 
-                {/* Título da tabela com classe personalizada */}
+                {/* Título da tabela */}
                 <h1 className={estilo['h1-titulo']}>Mural de Voluntários</h1>
 
-                {/* Componente DataTable: renderiza a tabela com os dados dos voluntarios */}
+                {/* Componente DataTable do PrimeReact */}
                 <DataTable
-                    value={voluntarios} // Define os dados que serão exibidos
-                    paginator // Habilita paginação
-                    rows={5} // Quantidade de linhas por página
-                    rowsPerPageOptions={[5, 10, 25, 50]} // Opções de linhas por página
-                    tableStyle={{ minWidth: '50rem' }} // Estilização mínima da tabela
-                    paginatorTemplate="RowsPerPageDropdown FirstPageLink PrevPageLink CurrentPageReport NextPageLink LastPageLink" // Template da paginação
-                    currentPageReportTemplate="{first} de {last} total {totalRecords}" // Template do relatório da página
-                    className={estilo['data-table']} // Classe CSS personalizada
+                    value={voluntarios}
+                    paginator
+                    rows={5}
+                    rowsPerPageOptions={[5, 10, 25, 50]}
+                    tableStyle={{ minWidth: '50rem' }}
+                    paginatorTemplate="RowsPerPageDropdown FirstPageLink PrevPageLink CurrentPageReport NextPageLink LastPageLink"
+                    currentPageReportTemplate="{first} de {last} total {totalRecords}"
+                    className={estilo['data-table']}
                 >
                     {/* Colunas da tabela */}
-                    <Column field="nome" header="Nome" headerStyle={{ backgroundColor: '#FBED9B', color: '#000'}} style={{ width: '15%' }} />
-                    <Column field="sobrenome" header="Sobrenome" headerStyle={{ backgroundColor: '#FBED9B', color: '#000'}} style={{ width: '15%' }} />
-                    <Column field="endereco" header="Endereço" headerStyle={{ backgroundColor: '#FBED9B', color: '#000'}} style={{ width: '20%' }} />
-                    <Column field="email" header="E-mail" headerStyle={{ backgroundColor: '#FBED9B', color: '#000'}} style={{ width: '20%' }} />
-
-                    {/* Coluna personalizada para exibir a data formatada */}
                     <Column
-                        field="dataNascimento"
-                        header="Data Nascimento"
+                        field="nome"
+                        header="Nome"
                         headerStyle={{ backgroundColor: '#FBED9B', color: '#000'}}
                         style={{ width: '15%' }}
-                        body={(rowData) => {
-                            const data = new Date(rowData.dataNascimento);
-                            const dia = String(data.getDate()).padStart(2, '0');
-                            const mes = String(data.getMonth() + 1).padStart(2, '0');
-                            const ano = data.getFullYear();
-                            return `${dia}/${mes}/${ano}`;
-                        }}
+                        body={rowData => editingId === rowData.id ? renderInput('nome', rowData) : rowData.nome}
                     />
-
-                    {/* Coluna personalizada para exibir o telefone formatado */}
+                    <Column
+                        field="sobrenome"
+                        header="Sobrenome"
+                        headerStyle={{ backgroundColor: '#FBED9B', color: '#000'}}
+                        style={{ width: '15%' }}
+                        body={rowData => editingId === rowData.id ? renderInput('sobrenome', rowData) : rowData.sobrenome}
+                    />
+                    <Column
+                        field="endereco"
+                        header="Endereço"
+                        headerStyle={{ backgroundColor: '#FBED9B', color: '#000'}}
+                        style={{ width: '20%' }}
+                        body={rowData => editingId === rowData.id ? renderInput('endereco', rowData) : rowData.endereco}
+                    />
+                    <Column
+                        field="email"
+                        header="E-mail"
+                        headerStyle={{ backgroundColor: '#FBED9B', color: '#000'}}
+                        style={{ width: '20%' }}
+                        body={rowData => editingId === rowData.id ? renderInput('email', rowData) : rowData.email}
+                    />
                     <Column
                         field="telefone"
                         header="Telefone"
                         headerStyle={{ backgroundColor: '#FBED9B', color: '#000'}}
                         style={{ width: '15%' }}
-                        body={(rowData) => {
-                            const telefone = rowData.telefone?.replace(/\D/g, '');
-                            if (!telefone || telefone.length < 10) return telefone;
-                            return telefone.replace(/^(\d{2})(\d{1})(\d{4})(\d{4})$/, '($1) $2 $3-$4');
+                        body={rowData => editingId === rowData.id ? renderInput('telefone', rowData) : rowData.telefone}
+                    />
+                    <Column
+                        field="dataNascimento"
+                        header="Data Nascimento"
+                        headerStyle={{ backgroundColor: '#FBED9B', color: '#000'}}
+                        style={{ width: '15%' }}
+                        body={rowData => {
+                            if (editingId === rowData.id) return renderInput('dataNascimento', rowData);
+                            const data = new Date(rowData.dataNascimento);
+                            const dia = String(data.getDate()).padStart(2,'0');
+                            const mes = String(data.getMonth()+1).padStart(2,'0');
+                            const ano = data.getFullYear();
+                            return `${dia}/${mes}/${ano}`;
                         }}
                     />
 
-                    {/* Coluna de ações (Editar e Excluir) */}
+                    {/* Coluna de ações (Editar/Salvar e Excluir/Cancelar) */}
                     <Column
                         header="Ações"
                         headerStyle={{ backgroundColor: '#FBED9B', color: '#000'}}
-                        body={(rowData) => (
+                        style={{ width: '15%' }}
+                        body={rowData => (
                             <div className={estilo['td-acoes']}>
-                                <button className={estilo['editar']} onClick={() => editarVoluntario(rowData.id)}>Editar</button>
-                                <button className={estilo['excluir']} onClick={() => excluirVoluntario(rowData.id)}>Excluir</button>
+                                {editingId === rowData.id ? (
+                                    <>
+                                        <button className={estilo['editar']} onClick={() => salvarEdicao(rowData.id)}>Salvar</button>
+                                        <button className={estilo['excluir']} onClick={cancelarEdicao}>Cancelar</button>
+                                    </>
+                                ) : (
+                                    <>
+                                        <button className={estilo['editar']} onClick={() => iniciarEdicao(rowData)}>Editar</button>
+                                        <button className={estilo['excluir']} onClick={() => excluirVoluntario(rowData.id)}>Excluir</button>
+                                    </>
+                                )}
                             </div>
                         )}
-                        style={{ width: '15%' }}
                     />
                 </DataTable>
             </main>
