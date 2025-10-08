@@ -6,6 +6,7 @@ import estilo from './TabelaVoluntario.module.css';
 import VoluntarioDTO from '../../../Interfaces/VoluntarioInterface';
 //Importa o cabecalho
 import Cabecalho from '../../Cabecalho/Cabecalho'
+import { APP_ROUTES } from '../../../appConfig';
 
 /**
  * Componente que exibe a tabela de voluntários.
@@ -35,46 +36,13 @@ function TabelaVoluntario(): JSX.Element {
         fetchVoluntarios();  // Executa a função de busca
     }, []); // Array vazio garante que será executado apenas uma vez (montagem do componente)
 
-    /**
-     * Função que inicia a edição de um voluntário
-     * @param vol Voluntário a ser editado
-     */
-    const iniciarEdicao = (vol: VoluntarioDTO) => {
-        setEditingId(vol.id); // Define o ID que está em edição
-        setEditedVoluntario({ ...vol }); // Preenche os dados atuais para edição
-    };
-
-    /**
-     * Função que cancela a edição
-     */
-    const cancelarEdicao = () => {
-        setEditingId(null); // Nenhum voluntário em edição
-        setEditedVoluntario({}); // Limpa dados editados
-    };
-
-    /**
-     * Função que salva as alterações de um voluntário
-     * @param id ID do voluntário a ser atualizado
-     */
-    const salvarEdicao = async (id: number) => {
-        try {
-            await VoluntarioRequests.atualizarVoluntario(id, editedVoluntario); // Atualiza via API
-            setVoluntarios(prev =>
-                prev.map(v => (v.id === id ? { ...v, ...editedVoluntario } as VoluntarioDTO : v)) // Atualiza o estado local
-            );
-            cancelarEdicao(); // Sai do modo edição
-        } catch (error) {
-            console.error('Erro ao atualizar voluntário:', error);
-            alert('Erro ao atualizar voluntário. Tente novamente.');
-        }
-    };
 
     /**
      * Função que renderiza um input para edição inline
      * @param field Nome do campo do voluntário
-     * @param rowData Dados do voluntário
+     * @param _rowData Dados do voluntário
      */
-    const renderInput = (field: keyof VoluntarioDTO, rowData: VoluntarioDTO) => (
+    const renderInput = (field: keyof VoluntarioDTO, _rowData: VoluntarioDTO) => (
         <input
             type="text"
             value={(editedVoluntario[field] as string) || ''}
@@ -82,9 +50,33 @@ function TabelaVoluntario(): JSX.Element {
         />
     );
 
+    const deletar = async (voluntario: VoluntarioDTO) => {
+        const confirmar = window.confirm(`Tem certeza que deseja remover o voluntário ${voluntario.nome} ${voluntario.sobrenome}?`);
+
+
+        if(confirmar && typeof voluntario.idVoluntario === 'number') {
+            const removido = await VoluntarioRequests.removerVoluntario(voluntario.idVoluntario);
+            if(removido) {
+                window.location.reload(); // atualizar página
+            } else {
+                alert('Erro ao remover voluntário');
+            }
+        } else {
+            alert('ID do Aluno inválido.')
+        }
+    }
+
     return (
         <>
             <Cabecalho />
+
+            <a
+                href={APP_ROUTES.ROUTE_CADASTRO_VOLUNTARIO}
+                className={estilo['anc-pag-cadastro']}
+            >
+                CADASTRAR VOLUNTÁRIO
+            </a>
+
             {/* Botões de navegação entre tabelas */}
             <div className={estilo['botoes-tabelas']}>
                 <button onClick={() => window.location.href = '/tabelas?aba=voluntario'}>Voluntários</button>
@@ -170,8 +162,8 @@ function TabelaVoluntario(): JSX.Element {
                         headerStyle={{ backgroundColor: '#FBED9B', color: '#000'}}
                         body={(rowData) => (
                             <div className={estilo['td-acoes']}>
-                                <button className={estilo['editar']} onClick={() => editarVoluntario(rowData.id)}>Editar</button>
-                                <button className={estilo['excluir']} onClick={() => excluirVoluntario(rowData.id)}>Excluir</button>
+                               <button style={{width: '100%'}}onClick={() => deletar(rowData)}>DELETAR</button>
+        
                             </div>
                         )}
                         style={{ width: '15%' }}

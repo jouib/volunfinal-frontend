@@ -54,6 +54,77 @@ class TrabalhoRequests {
             return null;
         }
     }
+
+    async enviaFormularioTrabalho(formTrabalho: string): Promise<boolean> {
+        const token = localStorage.getItem('token'); // recupera o token do localStorage
+        try {
+            const respostaAPI = await fetch(`${this.serverURL}${this.routeCadastraTrabalho}`, {
+                method: 'POST',
+                headers: {
+                    'Content-Type': 'application/json',
+                    'x-access-token': `${token}`
+                },
+                body: formTrabalho
+            });
+
+            if(!respostaAPI.ok) {
+                throw new Error('Erro ao fazer requisição com o servidor.');
+            }
+
+            return true;
+        } catch (error) {
+            console.error(`Erro ao enviar o formulário. ${error}`);
+            return false;
+        }
+    }
+
+    async removerTrabalho (idTrabalho: number): Promise<boolean> {
+        const token = localStorage.getItem('token');
+
+        try {
+            const respostaAPI = await fetch(`${this.serverURL}${this.routeRemoveTrabalho}?idTrabalho=${idTrabalho}`, {
+                method: 'PUT',
+                headers: {
+                    'Content-Type': 'application/json',
+                    'x-access-token': `${token}`
+                },
+            });
+            if(!respostaAPI.ok) {
+                throw new Error('Erro ao fazer requisição com a API.');
+            }
+
+            return true;
+        }
+        catch (error) {
+            console.error(`Erro ao fazer solições. ${error}`);
+            return false;
+        }
+    }
+
+    async atualizarVoluntario (formTrabalho: TrabalhoDTO): Promise<boolean> {
+        const token = localStorage.getItem('token');
+
+        try {
+            const respostaAPI = await fetch(`${this.serverURL}${this.routeAtualizaTrabalho} ?idTrabalho=${formTrabalho.idTrabalho}`, {
+                method: 'PUT',
+                headers: {
+                    'Content-Type': 'application/json',
+                    'x-access-token': `${token}`
+                },
+                body: JSON.stringify(formTrabalho)
+            });
+
+            if(!respostaAPI.ok) {
+                throw new Error('Erro ao fazer requisição com o servidor.');
+            }
+
+            return true;
+
+        } catch (error) {
+            console.error(`Erro ao enviar requisição.${error}`);
+            return false;
+        }
+    }
 }
 
 // Exporta a classe já com um objeto instanciado para ser usado diretamente

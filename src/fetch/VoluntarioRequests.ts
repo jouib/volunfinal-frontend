@@ -6,12 +6,6 @@ import VoluntarioDTO from '../Interfaces/VoluntarioInterface';
  * Esta classe representa apenas as requisições da entidade voluntário
  */
 class VoluntarioRequests {
-    excluirVoluntario(id: number) {
-        throw new Error('Method not implemented.');
-    }
-    atualizarVoluntario(id: number, editedVoluntario: Partial<VoluntarioDTO>) {
-        throw new Error('Method not implemented.');
-    }
     /**
      * Método que faz uma requisição à API para cadastrar um novo voluntário.
      * Recebe um objeto com os dados do voluntário, envia para o backend no formato JSON.

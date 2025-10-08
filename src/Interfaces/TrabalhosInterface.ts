@@ -2,6 +2,7 @@
  * Interface para representar os dados do trabalho recebidos da API
  */
 interface TrabalhoDTO { 
+    idTrabalho: number;
     nomeTrabalho: string;      // Nome do trabalho/atividade voluntária
     ongResponsavel: string;    // Nome da ONG responsável pelo trabalho
     localizacao: string;       // Local onde o trabalho será realizado
