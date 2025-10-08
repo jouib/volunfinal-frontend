@@ -27,6 +27,7 @@ export const APP_ROUTES = {
   // Outras páginas
   ROUTE_SOBRE_PROJETOS: '/sobre-projetos',
   ROUTE_EDITAR_PERFIL: '/editar-perfil',
+  ROUTE_PERFIL: '/perfil'
 };
 
 // Configuração do servidor e endpoints da API

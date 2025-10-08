@@ -4,12 +4,10 @@ import { useAuth } from '../../contexts/AuthContext';
 import './UserPerfil.css';
 
 const UserPerfil = () => {
-  // Obtém os dados e funções do contexto de autenticação
   const { user, updateUser, logout } = useAuth();
   const navigate = useNavigate();
   const location = useLocation();
   
-  // Estados para os campos editáveis
   const [nome, setNome] = useState(user?.nome || '');
   const [email, setEmail] = useState(user?.email || '');
   const [telefone, setTelefone] = useState(user?.telefone || '');
@@ -17,74 +15,58 @@ const UserPerfil = () => {
   const [isLoading, setIsLoading] = useState(false);
   const [error, setError] = useState('');
 
-  // Efeito para verificar se a página foi acessada no modo edição
   useEffect(() => {
-    // Verifica se há um parâmetro 'edit' na URL
     const searchParams = new URLSearchParams(location.search);
     const editMode = searchParams.get('edit') === 'true';
-    
-    if (editMode) {
-      setIsEditing(true);
-    }
+    if (editMode) setIsEditing(true);
   }, [location.search]);
 
-  // Efeito para atualizar os estados quando o usuário muda
   useEffect(() => {
     setNome(user?.nome || '');
     setEmail(user?.email || '');
     setTelefone(user?.telefone || '');
   }, [user]);
 
-  // Função para salvar as alterações do perfil
   const handleSave = async () => {
     setIsLoading(true);
     setError('');
-    
     try {
-      await updateUser({
-        nome,
-        telefone
-        // Note que não incluímos email aqui pois geralmente não se muda email
-      });
-      
+      await updateUser({ nome, telefone });
       setIsEditing(false);
-      // Remove o parâmetro de edição da URL após salvar
       navigate('/perfil', { replace: true });
-    } catch (err) {
-      console.error('Erro ao atualizar perfil:', err);
+    } catch {
       setError('Erro ao atualizar perfil. Tente novamente.');
     } finally {
       setIsLoading(false);
     }
   };
 
-  // Função para fazer logout
   const handleLogout = () => {
     logout();
     navigate('/');
   };
 
-  // Função para entrar no modo de edição
   const enterEditMode = () => {
     setIsEditing(true);
-    // Adiciona parâmetro à URL para indicar modo edição
     navigate('/perfil?edit=true', { replace: true });
   };
 
-  // Função para cancelar edição
   const cancelEdit = () => {
     setIsEditing(false);
-    // Remove parâmetro da URL ao cancelar
     navigate('/perfil', { replace: true });
-    // Reseta os valores para os originais
     setNome(user?.nome || '');
     setTelefone(user?.telefone || '');
   };
 
   return (
     <div className="perfil-container">
-      <h2>{isEditing ? 'Editar Perfil' : 'Meu Perfil'}</h2>
-      
+
+      {/* Cabeçalho do perfil */}
+      <div className="perfil-header">
+        <h2>{isEditing ? 'Editar Perfil' : 'Meu Perfil'}</h2>
+        <button onClick={handleLogout} className="logout-btn">Sair</button>
+      </div>
+
       {/* Seção do avatar */}
       <div className="avatar-section">
         <img 
@@ -117,8 +99,7 @@ const UserPerfil = () => {
             <input
               type="email"
               value={email}
-              onChange={(e) => setEmail(e.target.value)}
-              disabled // Email geralmente não pode ser editado
+              disabled
             />
           </div>
 
@@ -133,18 +114,10 @@ const UserPerfil = () => {
           </div>
 
           <div className="button-group">
-            <button 
-              onClick={handleSave} 
-              className="save-btn"
-              disabled={isLoading}
-            >
+            <button onClick={handleSave} className="save-btn" disabled={isLoading}>
               {isLoading ? 'Salvando...' : 'Salvar'}
             </button>
-            <button 
-              onClick={cancelEdit} 
-              className="cancel-btn"
-              disabled={isLoading}
-            >
+            <button onClick={cancelEdit} className="cancel-btn" disabled={isLoading}>
               Cancelar
             </button>
           </div>
@@ -156,12 +129,7 @@ const UserPerfil = () => {
           <p><strong>Telefone:</strong> {user?.telefone || 'Não informado'}</p>
 
           <div className="button-group">
-            <button onClick={enterEditMode} className="edit-btn">
-              Editar Perfil
-            </button>
-            <button onClick={handleLogout} className="logout-btn">
-              Sair
-            </button>
+            <button onClick={enterEditMode} className="edit-btn">Editar Perfil</button>
           </div>
         </div>
       )}

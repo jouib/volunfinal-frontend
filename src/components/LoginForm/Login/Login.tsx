@@ -1,73 +1,74 @@
-import { JSX, useState, FormEvent } from 'react';
-import estilo from './LoginForm.module.css';
-import AuthRequests from '../../../fetch/AuthRequests';
-
-interface LoginData {
-    email: string;
-    senha: string;
-}
+import { JSX, useState, FormEvent } from "react";
+import estilo from "./LoginForm.module.css";
+import AuthRequests from "../../../fetch/AuthRequests";
+import LoginPayload from "../../../Interfaces/LoginPayload";
 
 function LoginForm(): JSX.Element {
-    const [email, setEmail] = useState('');
-    const [senha, setSenha] = useState('');
+  const [email, setEmail] = useState("");
+  const [senha, setSenha] = useState("");
+  const [erro, setErro] = useState("");
 
-    const handleSubmit = async (e: FormEvent): Promise<void> => {
-        e.preventDefault();
-        const login: LoginData = { email, senha };
-        
-        try {
-            if (await AuthRequests.login(login)) {
-                window.location.href = '/';
-            }
-        } catch (error) {
-            console.error('Erro ao tentar fazer login:', error);
-            alert('Erro ao fazer login, verifique se email e/ou senha estão corretos.');
-        }
-    };
+  const handleSubmit = async (e: FormEvent): Promise<void> => {
+    e.preventDefault();
+    setErro("");
 
-    return (
-        <section className={estilo['form-section']}>
-            <h3>LOGIN</h3>
-            <form className={estilo['form-login']} onSubmit={handleSubmit}>
-                
-                {/* Campo de Email */}
-                <div className={estilo['input-group']}>
-                    <label htmlFor="email">Email</label>
-                    <input 
-                        id="email"
-                        type="email"
-                        placeholder="Informe o seu email"
-                        value={email}
-                        onChange={(e) => setEmail(e.target.value)}
-                        required
-                    />
-                </div>
+    const login: LoginPayload = { email, senha };
+    console.log("Tentando logar com:", login);
 
-                {/* Campo de Senha */}
-                <div className={estilo['input-group']}>
-                    <label htmlFor="senha">Senha</label>
-                    <input 
-                        id="senha"
-                        type="password"
-                        placeholder="Informe sua senha"
-                        value={senha}
-                        onChange={(e) => setSenha(e.target.value)}
-                        required
-                    />
-                </div>
+    try {
+      const sucesso = await AuthRequests.login(login);
 
-                {/* Botão de login */}
-                <button type="submit" className={estilo['login-button']}>
-                    Entrar
-                </button>
+      if (sucesso) {
+        console.log("Login realizado com sucesso, redirecionando...");
+        window.location.href = "/";
+      }
+    } catch (error) {
+      console.error("Erro no login:", error);
+      const msg = error instanceof Error ? error.message : "Erro desconhecido";
+      setErro(msg.includes("Falha na autenticação") ? "Email ou senha incorretos." : msg);
+    }
+  };
 
-                {/* Link para criar conta */}
-                <p className={estilo['texto-criar-conta']}>
-                    Não tem conta? <span className={estilo['link-criar-conta']}>Crie agora</span>
-                </p>
-            </form>
-        </section>
-    );
+  return (
+    <section className={estilo["form-section"]}>
+      <h3>LOGIN</h3>
+      <form className={estilo["form-login"]} onSubmit={handleSubmit}>
+        <div className={estilo["input-group"]}>
+          <label htmlFor="email">Email</label>
+          <input
+            id="email"
+            type="email"
+            placeholder="Informe seu email"
+            value={email}
+            onChange={(e) => setEmail(e.target.value)}
+            required
+          />
+        </div>
+
+        <div className={estilo["input-group"]}>
+          <label htmlFor="senha">Senha</label>
+          <input
+            id="senha"
+            type="password"
+            placeholder="Informe sua senha"
+            value={senha}
+            onChange={(e) => setSenha(e.target.value)}
+            required
+          />
+        </div>
+
+        {erro && <p className={estilo["erro-login"]}>{erro}</p>}
+
+        <button type="submit" className={estilo["login-button"]}>
+          Entrar
+        </button>
+
+        <p className={estilo["texto-criar-conta"]}>
+          Não tem conta? <span className={estilo["link-criar-conta"]}>Crie agora</span>
+        </p>
+      </form>
+    </section>
+  );
 }
 
 export default LoginForm;
