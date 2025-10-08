@@ -16,20 +16,33 @@ class AuthRequests {
         body: JSON.stringify(payload),
       });
 
+      // Se a resposta NÃO for 200/OK, o servidor enviou um erro
       if (!response.ok) {
-        throw new Error('Falha na autenticação');
+        // Tenta ler o corpo da resposta para pegar a mensagem de erro que o backend enviou
+        const errorData: LoginResponse = await response.json();
+        
+        // Lança um erro com a mensagem do backend, ou uma mensagem genérica
+        throw new Error(errorData.message || 'Falha na autenticação. Credenciais inválidas.');
       }
 
       const data: LoginResponse = await response.json();
 
+      // Verifica se a propriedade 'auth' está presente e é true
       if (data.auth) {
-        this.persistToken(data.token, data.usuario.nome, data.usuario.id_usuario, data.auth, data.usuario.avatarUrl || '' );
+        // Se 'data.usuario' existir, passa os dados para persistToken
+        if (data.usuario) {
+            this.persistToken(data.token as string, data.usuario.nome, data.usuario.id_usuario, data.auth, data.usuario.avatarUrl || '' );
+        }
         return true;
       }
 
-      return false;
+      // Se 'auth' for false, lança um erro com a mensagem do backend
+      throw new Error(data.message || 'Falha na autenticação.');
+
     } catch (error) {
+      // O 'catch' pega erros de rede ou o erro que lançamos acima
       console.error('Erro no login:', error);
+      // É importante relançar o erro para que o 'try/catch' do LoginForm o capture e exiba a mensagem
       throw error;
     }
   }
@@ -37,9 +50,10 @@ class AuthRequests {
   /**
    * Persiste token e dados do usuário no localStorage
    */
-  persistToken(token: string, email: string, idUsuario: number, isAuth: boolean, avatarUrl: string): void {
+  persistToken(token: string, nomeUsuario: string, idUsuario: number, isAuth: boolean, avatarUrl: string): void {
     localStorage.setItem('token', token);
-    localStorage.setItem('email', email);
+    // Renomeado de 'email' para 'nomeUsuario' para consistência com LoginResponse.usuario.nome
+    localStorage.setItem('nomeUsuario', nomeUsuario); 
     localStorage.setItem('idUsuario', idUsuario.toString());
     localStorage.setItem('isAuth', isAuth.toString());
     localStorage.setItem('avatarUrl', avatarUrl);
@@ -50,7 +64,8 @@ class AuthRequests {
    */
   removeToken(): void {
     localStorage.removeItem('token');
-    localStorage.removeItem('email+S');
+    // Corrigido: 'email+S' para 'nomeUsuario' ou o que for o nome correto da chave
+    localStorage.removeItem('nomeUsuario'); 
     localStorage.removeItem('idUsuario');
     localStorage.removeItem('isAuth');
     localStorage.removeItem('avatarUrl');

@@ -1,27 +1,26 @@
 import { JSX, useState, FormEvent } from 'react';
 import estilo from './LoginForm.module.css';
 import AuthRequests from '../../../fetch/AuthRequests';
-
-interface LoginData {
-    email: string;
-    senha: string;
-}
+import LoginPayload from '../../../Interfaces/LoginPayload';
 
 function LoginForm(): JSX.Element {
     const [email, setEmail] = useState('');
     const [senha, setSenha] = useState('');
+    const [erro, setErro] = useState('');
 
+    // envia login pro backend
     const handleSubmit = async (e: FormEvent): Promise<void> => {
         e.preventDefault();
-        const login: LoginData = { email, senha };
-        
+        setErro('');
+
+        const login: LoginPayload = { email, senha };
+
         try {
-            if (await AuthRequests.login(login)) {
-                window.location.href = '/';
-            }
+            const sucesso = await AuthRequests.login(login);
+            if (sucesso) window.location.href = '/';
         } catch (error) {
-            console.error('Erro ao tentar fazer login:', error);
-            alert('Erro ao fazer login, verifique se email e/ou senha estão corretos.');
+            const msg = error instanceof Error ? error.message : 'Erro desconhecido';
+            setErro(msg.includes('Falha na autenticação') ? 'Email ou senha incorretos.' : msg);
         }
     };
 
@@ -29,21 +28,18 @@ function LoginForm(): JSX.Element {
         <section className={estilo['form-section']}>
             <h3>LOGIN</h3>
             <form className={estilo['form-login']} onSubmit={handleSubmit}>
-                
-                {/* Campo de Email */}
                 <div className={estilo['input-group']}>
                     <label htmlFor="email">Email</label>
                     <input 
                         id="email"
                         type="email"
-                        placeholder="Informe o seu email"
+                        placeholder="Informe seu email"
                         value={email}
                         onChange={(e) => setEmail(e.target.value)}
                         required
                     />
                 </div>
 
-                {/* Campo de Senha */}
                 <div className={estilo['input-group']}>
                     <label htmlFor="senha">Senha</label>
                     <input 
@@ -56,12 +52,10 @@ function LoginForm(): JSX.Element {
                     />
                 </div>
 
-                {/* Botão de login */}
-                <button type="submit" className={estilo['login-button']}>
-                    Entrar
-                </button>
+                {erro && <p className={estilo['erro-login']}>{erro}</p>}
 
-                {/* Link para criar conta */}
+                <button type="submit" className={estilo['login-button']}>Entrar</button>
+
                 <p className={estilo['texto-criar-conta']}>
                     Não tem conta? <span className={estilo['link-criar-conta']}>Crie agora</span>
                 </p>
