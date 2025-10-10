@@ -8,55 +8,50 @@ import TrabalhoDTO from "../Interfaces/TrabalhosInterface";
  */
 class TrabalhoRequests {
 
-    private serverURL: string;          // URL base do servidor da API
-    private routeListaTrabalhos: string;   // Rota (endpoint) para buscar a lista de Trabalhos
-    private routeCadastraTrabalho: string; // Rota para cadastrar um novo Trabalho
-    private routeAtualizaTrabalho: string; // Rota para atualizar os dados de um Trabalho
-    private routeRemoveTrabalho: string;   // Rota para remover um Trabalho
+    private serverURL: string;               // URL base do servidor da API
+    private routeListaTrabalhos: string;     // Endpoint para listar os Trabalhos
+    private routeCadastraTrabalho: string;   // Endpoint para cadastrar novo Trabalho
+    private routeAtualizaTrabalho: string;   // Endpoint para atualizar Trabalho
+    private routeRemoveTrabalho: string;     // Endpoint para remover Trabalho
 
     /**
-     * O construtor é chamado automaticamente quando criamos uma nova instância da classe.
-     * Ele define os valores iniciais das variáveis com base nas configurações da API.
+     * O construtor define as rotas de acesso à API conforme as configurações do servidor.
      */
     constructor() {
         this.serverURL = SERVER_CFG.SERVER_URL;         // Endereço do servidor web
         this.routeListaTrabalhos = '/lista/trabalho';        // Define a rota para listar os Trabalhos
         this.routeCadastraTrabalho = '/trabalho/novo';        // Define a rota para cadastrar Trabalhos
-        this.routeAtualizaTrabalho = '/remover/trabalho';    // Define a rota para atualizar Trabalhos
-        this.routeRemoveTrabalho = '/atualizar/trabalho/:idTrabalho';        // Define a rota para remover Trabalhos
+        this.routeRemoveTrabalho = '/remover/trabalho';    // Define a rota para atualizar Trabalhos
+        this.routeAtualizaTrabalho = '/atualizar/trabalho/:idTrabalho';        // Define a rota para remover Trabalhos
     }
 
     /**
-     * Método que faz uma requisição à API para buscar a lista de trabalhos cadastrados
-     * @returns Retorna um JSON com a lista de trabalhos ou null em caso de erro
+     * Busca a lista de trabalhos cadastrados na API
+     * @returns Retorna uma lista de trabalhos ou null em caso de erro
      */
-    async listarTrabalhos(): Promise<TrabalhoDTO | null> {
+    async listarTrabalhos(): Promise<TrabalhoDTO[] | null> {
         try {
-            // Faz a requisição GET para a rota da lista de trabalhos
             const respostaAPI = await fetch(`${this.serverURL}${this.routeListaTrabalhos}`);
-        
-            // Verifica se a resposta da API foi bem-sucedida (status 200-299)
-            if(respostaAPI.ok) {
-                // Converte a resposta para formato JSON
-                const listaDeTrabalhos: TrabalhoDTO = await respostaAPI.json();
 
-                // Retorna a lista de trabalhos
+            if (respostaAPI.ok) {
+                const listaDeTrabalhos: TrabalhoDTO[] = await respostaAPI.json();
                 return listaDeTrabalhos;
             }
 
-            // retorna um valor nulo caso o servidor não envie a resposta
             return null;
         } catch (error) {
-            // Caso ocorra algum erro (ex: servidor fora do ar), exibe no console
             console.error(`Erro ao fazer a consulta de trabalhos: ${error}`);
-
-            // Retorna null para indicar que a operação falhou
             return null;
         }
     }
 
-    async enviaFormularioTrabalho(formTrabalho: string): Promise<boolean> {
-        const token = localStorage.getItem('token'); // recupera o token do localStorage
+    /**
+     * Envia os dados do formulário de trabalho para cadastro na API
+     * @param formTrabalho Objeto com os dados do novo trabalho
+     */
+    async enviaFormularioTrabalho(formTrabalho: TrabalhoDTO): Promise<boolean> {
+        const token = localStorage.getItem('token');
+
         try {
             const respostaAPI = await fetch(`${this.serverURL}${this.routeCadastraTrabalho}`, {
                 method: 'POST',
@@ -64,10 +59,10 @@ class TrabalhoRequests {
                     'Content-Type': 'application/json',
                     'x-access-token': `${token}`
                 },
-                body: formTrabalho
+                body: JSON.stringify(formTrabalho)
             });
 
-            if(!respostaAPI.ok) {
+            if (!respostaAPI.ok) {
                 throw new Error('Erro ao fazer requisição com o servidor.');
             }
 
@@ -78,34 +73,15 @@ class TrabalhoRequests {
         }
     }
 
-    async removerTrabalho (idTrabalho: number): Promise<boolean> {
+    /**
+     * Atualiza os dados de um trabalho existente
+     * @param formTrabalho Objeto com os dados atualizados do trabalho
+     */
+    async atualizarTrabalho(formTrabalho: TrabalhoDTO): Promise<boolean> {
         const token = localStorage.getItem('token');
 
         try {
-            const respostaAPI = await fetch(`${this.serverURL}${this.routeRemoveTrabalho}?idTrabalho=${idTrabalho}`, {
-                method: 'PUT',
-                headers: {
-                    'Content-Type': 'application/json',
-                    'x-access-token': `${token}`
-                },
-            });
-            if(!respostaAPI.ok) {
-                throw new Error('Erro ao fazer requisição com a API.');
-            }
-
-            return true;
-        }
-        catch (error) {
-            console.error(`Erro ao fazer solições. ${error}`);
-            return false;
-        }
-    }
-
-    async atualizarVoluntario (formTrabalho: TrabalhoDTO): Promise<boolean> {
-        const token = localStorage.getItem('token');
-
-        try {
-            const respostaAPI = await fetch(`${this.serverURL}${this.routeAtualizaTrabalho} ?idTrabalho=${formTrabalho.idTrabalho}`, {
+            const respostaAPI = await fetch(`${this.serverURL}${this.routeAtualizaTrabalho}/${formTrabalho.idTrabalho}`, {
                 method: 'PUT',
                 headers: {
                     'Content-Type': 'application/json',
@@ -114,18 +90,43 @@ class TrabalhoRequests {
                 body: JSON.stringify(formTrabalho)
             });
 
-            if(!respostaAPI.ok) {
+            if (!respostaAPI.ok) {
                 throw new Error('Erro ao fazer requisição com o servidor.');
             }
 
             return true;
-
         } catch (error) {
-            console.error(`Erro ao enviar requisição.${error}`);
+            console.error(`Erro ao enviar requisição. ${error}`);
+            return false;
+        }
+    }
+
+    /**
+     * Remove um trabalho existente a partir do seu ID
+     * @param idTrabalho Identificador do trabalho a ser removido
+     */
+    async removerTrabalho(idTrabalho: number): Promise<boolean> {
+        const token = localStorage.getItem('token');
+        try {
+            const respostaAPI = await fetch(`${this.serverURL}${this.routeRemoveTrabalho}?idTrabalho=${idTrabalho}`, {
+                method: 'PUT',
+                headers: {
+                    'Content-type': 'application/json',
+                    'x-access-token': `${token}`
+                }
+            });
+
+            if(!respostaAPI.ok) {
+                throw new Error('Erro ao fazer requisição à API.');
+            }
+
+            return true;
+        } catch (error) {
+            console.error(`Erro ao fazer solicitação. ${error}`);
             return false;
         }
     }
 }
 
-// Exporta a classe já com um objeto instanciado para ser usado diretamente
+// Exporta a classe já instanciada para uso direto
 export default new TrabalhoRequests();

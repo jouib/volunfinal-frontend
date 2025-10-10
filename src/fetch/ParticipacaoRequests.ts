@@ -22,8 +22,8 @@ class ParticipacaoRequests {
         this.serverURL = SERVER_CFG.SERVER_URL;               // Endereço do servidor web
         this.routeListaParticipacao = '/lista/participacao';    // Rota para buscar todos os participação
         this.routeCadastraParticipacao = '/participacao/novo';    // Rota para cadastrar um novo participação
-        this.routeAtualizaParticipacao = 'atualizar/participacao/:idParticipacao';// Rota para atualizar um participação existente
         this.routeRemoveParticipacao = '/remover/participacao';    // Rota para remover um participação
+        this.routeAtualizaParticipacao = 'atualizar/participacao/:idParticipacao';// Rota para atualizar um participação existente
     }
 
     /**
@@ -78,25 +78,24 @@ class ParticipacaoRequests {
         }
     }
 
-    async removerParticipacao (idParticipacao: number): Promise<boolean> {
+    async removerParticipacao(idParticipacao: number): Promise<boolean> {
         const token = localStorage.getItem('token');
-
         try {
             const respostaAPI = await fetch(`${this.serverURL}${this.routeRemoveParticipacao}?idParticipacao=${idParticipacao}`, {
                 method: 'PUT',
                 headers: {
-                    'Content-Type': 'application/json',
+                    'Content-type': 'application/json',
                     'x-access-token': `${token}`
-                },
+                }
             });
+
             if(!respostaAPI.ok) {
-                throw new Error('Erro ao fazer requisição com a API.');
+                throw new Error('Erro ao fazer requisição à API.');
             }
 
             return true;
-        }
-        catch (error) {
-            console.error(`Erro ao fazer solições. ${error}`);
+        } catch (error) {
+            console.error(`Erro ao fazer solicitação. ${error}`);
             return false;
         }
     }

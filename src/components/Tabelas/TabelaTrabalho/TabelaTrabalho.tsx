@@ -36,21 +36,19 @@ function TabelaTrabalho(): JSX.Element {
 
     // Função para deletar um trabalho
     const deletar = async (trabalho: TrabalhoDTO) => {
-        const confirmar = window.confirm(
-            `Tem certeza que deseja remover o trabalho ${trabalho.nomeTrabalho}?`
-        );
-
-        if (confirmar && typeof trabalho.idTrabalho === 'number') {
+        const confirmar = window.confirm(`Deseja mesmo remover o trabalho ${trabalho.nomeTrabalho}?`);
+    
+        if(confirmar && typeof trabalho.idTrabalho === 'number') {
             const removido = await TrabalhoRequests.removerTrabalho(trabalho.idTrabalho);
-            if (removido) {
-                window.location.reload();
+            if(removido) {
+                window.location.reload(); // atualizar a página
             } else {
-                alert('Erro ao remover trabalho.');
+                alert('Erro ao remover trabalho');
             }
-        } else {
+        } else if(confirmar) {
             alert('ID do trabalho inválido.');
         }
-    };
+    }
 
     // Retorno JSX
     return (
@@ -142,19 +140,20 @@ function TabelaTrabalho(): JSX.Element {
                     />
 
                     {/* Coluna de ações */}
-                    <Column
-                        header="Ações"
-                        headerStyle={{ backgroundColor: '#FBED9B', color: '#000' }}
-                        style={{ width: '15%', color: '#3c1900', textAlign: 'center' }}
-                        body={(rowData) => (
+                    <Column 
+                    field="idTrabalho"
+                    header="Ação"
+                    headerStyle={{ backgroundColor: '#FBED9B', color: '#000' }}
+                    style={{ width: '10%', color: '#fd0000ff' }}
+                    body={(rowdata) => (
+                        <>
                             <button
                                 style={{ width: '100%' }}
-                                onClick={() => deletar(rowData)}
-                            >
-                                DELETAR
-                            </button>
-                        )}
-                    />
+                                onClick={() => deletar(rowdata)}
+                            >Deletar</button>
+                        </>
+                    )}
+                />
                 </DataTable>
             </main>
         </>

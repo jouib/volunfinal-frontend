@@ -36,21 +36,19 @@ function TabelaParticipacao(): JSX.Element {
 
     // Função para deletar uma participação
     const deletar = async (participacao: ParticipacaoDTO) => {
-        const confirmar = window.confirm(
-            `Tem certeza que deseja remover a participacao ${participacao.idParticipacao}?`
-        );
-
-        if (confirmar && typeof participacao.idParticipacao === 'number') {
-            const removido = await ParticipacaoRequests.removerParticipacao(participacao.idTrabalho);
-            if (removido) {
-                window.location.reload();
+        const confirmar = window.confirm(`Deseja mesmo remover a participação ${participacao.idParticipacao}?`);
+    
+        if(confirmar && typeof participacao.idParticipacao === 'number') {
+            const removido = await ParticipacaoRequests.removerParticipacao(participacao.idParticipacao);
+            if(removido) {
+                window.location.reload(); // atualizar a página
             } else {
                 alert('Erro ao remover participação.');
             }
-        } else {
-            alert('ID da participação inválido.');
+        } else if(confirmar) {
+            alert('ID do participação inválido.');
         }
-    };
+    }
 
     return (
         <>
@@ -95,18 +93,20 @@ function TabelaParticipacao(): JSX.Element {
                     <Column field="duracao" header="Duração" />
                     <Column field="atividadeTrabalho" header="Atividade do Trabalho" />
                     <Column field="statusParticipacaoVoluntario" header="Status da Participação" style={{ width: '15%' }} />
-                    <Column header="Ações" 
-                        headerStyle={{ backgroundColor: '#FBED9B', color: '#000' }}
-                        style={{ width: '15%', color: '#3c1900', textAlign: 'center' }}
-                        body={(rowData) => (
+                    <Column 
+                    field="idParticipacao"
+                    header="Ação"
+                    headerStyle={{ backgroundColor: '#FBED9B', color: '#000' }}
+                    style={{ width: '10%', color: '#fd0000ff' }}
+                    body={(rowdata) => (
+                        <>
                             <button
                                 style={{ width: '100%' }}
-                                onClick={() => deletar(rowData)}
-                            >
-                                DELETAR
-                            </button>
-                        )}
-                    />
+                                onClick={() => deletar(rowdata)}
+                            >Deletar</button>
+                        </>
+                    )}
+                />
                 </DataTable>
             </main>
         </>

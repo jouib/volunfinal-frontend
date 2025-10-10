@@ -6,40 +6,50 @@ import estilo from './TabelaVoluntario.module.css';
 import VoluntarioDTO from '../../../Interfaces/VoluntarioInterface';
 import { APP_ROUTES } from '../../../appConfig';
 import Cabecalho from '../../Cabecalho/Cabecalho';
+import { Link } from 'react-router-dom';
 
 function TabelaVoluntario() {
     const [voluntarios, setVoluntarios] = useState<VoluntarioDTO[]>([]);
 
     useEffect(() => {
         VoluntarioRequests.listarVoluntario()
-            .then(lista => setVoluntarios(Array.isArray(lista) ? lista : []))
+            .then(lista => {
+                if (Array.isArray(lista)) setVoluntarios(lista);
+                else if (lista) setVoluntarios([lista]);
+                else setVoluntarios([]);
+            })
             .catch(err => console.error('Erro ao buscar voluntários:', err));
     }, []);
 
     const deletar = async (voluntario: VoluntarioDTO) => {
-        if (!window.confirm(`Tem certeza que deseja remover o voluntário ${voluntario.nome} ${voluntario.sobrenome}?`)) return;
-        if (typeof voluntario.idVoluntario !== 'number') {
-            alert('ID do Voluntário inválido.');
-            return;
+        const confirmar = window.confirm(`Deseja mesmo remover o voluntario ${voluntario.nome} ${voluntario.sobrenome}?`);
+    
+        if(confirmar && typeof voluntario.idVoluntario === 'number') {
+            const removido = await VoluntarioRequests.removerVoluntario(voluntario.idVoluntario);
+            if(removido) {
+                window.location.reload(); // atualizar a página
+            } else {
+                alert('Erro ao remover voluntario');
+            }
+        } else if(confirmar) {
+            alert('ID do voluntario inválido.');
         }
+    }
 
-        const removido = await VoluntarioRequests.removerVoluntario(voluntario.idVoluntario);
-        if (removido) window.location.reload();
-        else alert('Erro ao remover voluntário');
-    };
-
-    const formatarData = (dataStr: string) => {
+    const formatarData = (dataStr?: string) => {
+        if (!dataStr) return '-';
         const data = new Date(dataStr);
-        return `${String(data.getDate()).padStart(2,'0')}/${String(data.getMonth()+1).padStart(2,'0')}/${data.getFullYear()}`;
+        if (isNaN(data.getTime())) return '-';
+        return `${String(data.getDate()).padStart(2, '0')}/${String(data.getMonth() + 1).padStart(2, '0')}/${data.getFullYear()}`;
     };
 
     return (
         <>
             <Cabecalho />
 
-            <a href={APP_ROUTES.ROUTE_CADASTRO_VOLUNTARIO} className={estilo['anc-pag-cadastro']}>
+            <Link to={APP_ROUTES.ROUTE_CADASTRO_VOLUNTARIO} className={estilo['anc-pag-cadastro']}>
                 CADASTRAR VOLUNTÁRIO
-            </a>
+            </Link>
 
             <div className={estilo['botoes-tabelas']}>
                 <button onClick={() => window.location.href = '/tabelas?aba=voluntario'}>Voluntários</button>
@@ -49,12 +59,12 @@ function TabelaVoluntario() {
 
             <main className={estilo['table-voluntario-container']}>
                 <div className={estilo['acoes-tabela']}>
-                    <button className={estilo['adicionar']} onClick={() => window.location.href = '/cadastro/voluntario'}>
+                    <Link to="/cadastro/voluntario" className={estilo['adicionar']}>
                         Adicionar
-                    </button>
-                    <button className={estilo['voltar']} onClick={() => window.location.href = '/tabelas'}>
+                    </Link>
+                    <Link to="/tabelas" className={estilo['voltar']}>
                         Voltar
-                    </button>
+                    </Link>
                 </div>
 
                 <h1 className={estilo['h1-titulo']}>Mural de Voluntários</h1>
@@ -66,7 +76,7 @@ function TabelaVoluntario() {
                     rowsPerPageOptions={[5, 10, 25, 50]}
                     tableStyle={{ minWidth: '50rem' }}
                     paginatorTemplate="RowsPerPageDropdown FirstPageLink PrevPageLink CurrentPageReport NextPageLink LastPageLink"
-                    currentPageReportTemplate="{first} de {last} total {totalRecords}"
+                    currentPageReportTemplate="{first} a {last} de {totalRecords}"
                     className={estilo['data-table']}
                 >
                     <Column field="nome" header="Nome" headerStyle={{ backgroundColor: '#FBED9B', color: '#000' }} />
@@ -80,16 +90,20 @@ function TabelaVoluntario() {
                         headerStyle={{ backgroundColor: '#FBED9B', color: '#000' }}
                         body={(rowData) => formatarData(rowData.dataNascimento)}
                     />
-                    <Column
-                        header="Ações"
-                        headerStyle={{ backgroundColor: '#FBED9B', color: '#000' }}
-                        body={(rowData) => (
-                            <button style={{ width: '100%' }} onClick={() => deletar(rowData)}>
-                                DELETAR
-                            </button>
-                        )}
-                        style={{ width: '15%' }}
-                    />
+                    <Column 
+                    field="idVoluntario"
+                    header="Ação"
+                    headerStyle={{backgroundColor: '#FBED9B', color: '#000' }}
+                    style={{ width: '10%', color: '#fd0000ff' }}
+                    body={(rowdata) => (
+                        <>
+                            <button
+                                style={{ width: '100%' }}
+                                onClick={() => deletar(rowdata)}
+                            >Deletar</button>
+                        </>
+                    )}
+                />
                 </DataTable>
             </main>
         </>

@@ -1,92 +1,81 @@
-// Importa hooks do React para manipular estado e efeitos
+// Importa hooks do React
 import { useState } from 'react';
-import axios from 'axios';
-import '../Trabalho/CadastroTrabalho.css'; // importa o CSS específico
-import Cabecalho from '../../../Cabecalho/Cabecalho'; // importa corretamente o componente do cabeçalho
-import { useNavigate } from 'react-router-dom'; // importa o hook useNavigate
+import '../Trabalho/CadastroTrabalho.css';
+import Cabecalho from '../../../Cabecalho/Cabecalho';
+import { useNavigate } from 'react-router-dom';
+
+// Importa a classe de requisições
+import TrabalhoRequests from '../../../../fetch/TrabalhoRequests';
+import TrabalhoDTO from '../../../../Interfaces/TrabalhosInterface';
 
 function CadastroTrabalho() {
-  // Hook para navegação
   const navigate = useNavigate();
 
-  // Estados para os campos do formulário de trabalho
+  // Estados para os campos do formulário
   const [nomeTrabalho, setNomeTrabalho] = useState('');
   const [ongResponsavel, setOngResponsavel] = useState('');
   const [localizacao, setLocalizacao] = useState('');
   const [dataInicio, setDataInicio] = useState('');
   const [dataTermino, setDataTermino] = useState('');
 
-  // Função para lidar com o envio do formulário
+  // Função para enviar o formulário
   const handleSubmit = async (e: React.FormEvent) => {
     e.preventDefault();
 
-    // Validação extra (não deve ser necessária com o required, mas garante)
     if (!nomeTrabalho || !ongResponsavel || !localizacao || !dataInicio || !dataTermino) {
-      alert('Preencha todos os campos.');
+      alert('Preencha todos os campos antes de enviar.');
       return;
     }
 
-    // Mostra no console os dados enviados
-    console.log('Dados enviados:', {
-      nome_trabalho: nomeTrabalho,
-      ong_responsavel: ongResponsavel,
-      localizacao: localizacao,
-      data_inicio: dataInicio,
-      data_termino: dataTermino,
-    });
+    // Monta o objeto no formato esperado pela API
+    const novoTrabalho: TrabalhoDTO = {
+      idTrabalho: 0, // o backend vai gerar o ID
+      nomeTrabalho,
+      ongResponsavel,
+      localizacao,
+      dataInicio: new Date(dataInicio),
+      dataTermino: new Date(dataTermino)
+    };
 
-    try {
-      // Faz a requisição POST para o backend
-      await axios.post('http://localhost:3332/trabalho/novo', {
-        nomeTrabalho: nomeTrabalho,
-        ongResponsavel: ongResponsavel,
-        localizacao: localizacao,
-        dataInicio: dataInicio,
-        dataTermino: dataTermino,
-      });
+    console.log('Enviando trabalho:', novoTrabalho);
 
+    // Faz o envio via camada de requisições (fetch)
+    const sucesso = await TrabalhoRequests.enviaFormularioTrabalho(novoTrabalho);
+
+    if (sucesso) {
       alert('Trabalho cadastrado com sucesso!');
-
-      // Limpa os campos após o envio
+      // limpa os campos
       setNomeTrabalho('');
       setOngResponsavel('');
       setLocalizacao('');
       setDataInicio('');
       setDataTermino('');
-
-      // Redireciona para a tabela de trabalhos automaticamente
+      // redireciona pra tabela
       navigate('/tabelas?aba=trabalho');
-
-    } catch (error) {
-      alert('Erro ao cadastrar trabalho');
-      console.error('Erro ao cadastrar trabalho:', error);
+    } else {
+      alert('Erro ao cadastrar trabalho. Tente novamente.');
     }
   };
 
   return (
     <>
-      {/* Componente de cabeçalho */}
       <Cabecalho />
 
       <div className="cadastro-trabalho-container">
-        {/* Título do formulário */}
         <h2>Cadastro de Trabalho</h2>
 
-        {/* Formulário de cadastro */}
         <form onSubmit={handleSubmit}>
-          {/* Campo: Nome do Trabalho */}
           <div className="form-group">
             <label>Nome do trabalho:</label>
             <input
               type="text"
-              placeholder="Informe o nome do seu trabalho"
+              placeholder="Informe o nome do trabalho"
               value={nomeTrabalho}
               onChange={(e) => setNomeTrabalho(e.target.value)}
               required
             />
           </div>
 
-          {/* Campo: ONG Responsável */}
           <div className="form-group">
             <label>ONG Responsável:</label>
             <select
@@ -108,7 +97,6 @@ function CadastroTrabalho() {
             </select>
           </div>
 
-          {/* Campo: Localização */}
           <div className="form-group">
             <label>Localização:</label>
             <select
@@ -130,7 +118,6 @@ function CadastroTrabalho() {
             </select>
           </div>
 
-          {/* Campo: Data de Início */}
           <div className="form-group">
             <label>Data de Início:</label>
             <input
@@ -141,7 +128,6 @@ function CadastroTrabalho() {
             />
           </div>
 
-          {/* Campo: Data de Término */}
           <div className="form-group">
             <label>Data de Término:</label>
             <input
@@ -152,7 +138,6 @@ function CadastroTrabalho() {
             />
           </div>
 
-          {/* Botão de envio */}
           <button type="submit">Cadastrar Trabalho</button>
         </form>
       </div>

@@ -2,7 +2,6 @@ import { useEffect, useState } from 'react';
 import { DataTable } from 'primereact/datatable';
 import { Column } from 'primereact/column';
 import { Button } from 'primereact/button';
-import { Tooltip } from 'primereact/tooltip';
 import estilo from './TabelaMural.module.css';
 
 import { MuralTrabalhosDTO } from '../../../Interfaces/MuralInterface';
@@ -16,7 +15,7 @@ import MuralRequests from '../../../fetch/MuralRequests';
 function TabelaMuralTrabalhos() {
     // Estado para armazenar os trabalhos do mural
     const [muralTrabalhos, setMuralTrabalhos] = useState<MuralTrabalhosDTO[]>([]);
-    const [usuarioLogado, setUsuarioLogado] = useState<boolean>(false); // Simulação de login
+    const [, setUsuarioLogado] = useState<boolean>(false); // Simulação de login
 
     // Botões personalizados para paginação
     const paginatorLeft = <Button type="button" icon="pi pi-refresh" text className={estilo.botao} />;
@@ -37,6 +36,22 @@ function TabelaMuralTrabalhos() {
     // Separa os trabalhos recentes e concluídos
     //const trabalhosRecentes = muralTrabalhos.filter(t => t.status !== 'concluido');
     //const trabalhosConcluidos = muralTrabalhos.filter(t => t.status === 'concluido');
+
+    const deletar = async (trabalhoMural: MuralTrabalhosDTO) => {
+        const confirmar = window.confirm(`Deseja mesmo remover o trabalho ${trabalhoMural.nomeTrabalho} do mural?`);
+    
+        if(confirmar && typeof trabalhoMural.idMuralTrabalhos === 'number') {
+            const removido = await MuralRequests.removerTrabalhoMural(trabalhoMural.idMuralTrabalhos);
+            if(removido) {
+                window.location.reload(); // atualizar a página
+            } else {
+                alert('Erro ao remover trabalho do mural');
+            }
+        } else if(confirmar) {
+            alert('ID do trabalho inválido.');
+        }
+    }
+
 
     return (
         <main className={'table-mural-container'}>
@@ -63,6 +78,20 @@ function TabelaMuralTrabalhos() {
                         header="Data de Encerramento"
                         body={(row) => row.dataEncerramento ? new Date(row.dataEncerramento).toLocaleDateString('pt-BR') : '-'}
                     />
+                    <Column 
+                    field="idTrabalho"
+                    header="Ação"
+                    headerStyle={{ backgroundColor: '#FBED9B', color: '#000' }}
+                    style={{ width: '10%', color: '#fd0000ff' }}
+                    body={(rowdata) => (
+                        <>
+                            <button
+                                style={{ width: '100%' }}
+                                onClick={() => deletar(rowdata)}
+                            >Deletar</button>
+                        </>
+                    )}
+                />
                 </DataTable>
             </section>
         </main>

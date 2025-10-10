@@ -1,4 +1,4 @@
-import { SERVER_CFG } from '../appConfig';
+import { SERVER_CFG } from '../../src/appConfig';
 import VoluntarioDTO from '../Interfaces/VoluntarioInterface';
 
 /**
@@ -6,57 +6,11 @@ import VoluntarioDTO from '../Interfaces/VoluntarioInterface';
  * Esta classe representa apenas as requisições da entidade voluntário
  */
 class VoluntarioRequests {
-    /**
-     * Método que faz uma requisição à API para cadastrar um novo voluntário.
-     * Recebe um objeto com os dados do voluntário, envia para o backend no formato JSON.
-     * @param dados - Objeto contendo nome, cpf, endereço, email, telefone e data de nascimento.
-     * @returns Retorna o JSON da resposta ou null em caso de erro.
-     */
-
-    async cadastrarVoluntario(dados: {
-        cpf:string;
-        nome: string;
-        sobrenome: string;
-        endereco: string;
-        email: string;
-        telefone: string;
-        dataNascimento: string;
-      }) {
-        try {
-          const respostaAPI = await fetch(`${this.serverURL}${this.routeCadastraVoluntario}`, {
-            method: "POST",
-            headers: {
-              "Content-Type": "application/json"
-            },
-            body: JSON.stringify({
-                cpf: dados.cpf,
-                nome: dados.nome,
-                sobrenome: dados.sobrenome,
-                endereco: dados.endereco,
-                email: dados.email,
-                telefone: dados.telefone,
-                dataNascimento: dados.dataNascimento,
-                statusVoluntario: true
-              })
-          });
-      
-          if (!respostaAPI.ok) {
-            console.error("Erro ao cadastrar voluntário:", await respostaAPI.text());
-            return null;
-          }
-      
-          return await respostaAPI.json();
-        } catch (error) {
-          console.error("Erro ao cadastrar voluntário:", error);
-          return null;
-        }
-      }
-      
-    private serverURL: string;             // Variável para o endereço do servidor
-    private routeListaVoluntarios: string;    // Rota para listar voluntários
-    private routeCadastraVoluntario: string;  // Rota para cadastrar voluntário
-    private routeAtualizaVoluntario: string;  // Rota para atualizar voluntário
-    private routeRemoveVoluntario: string;    // Rota para remover voluntário
+    private serverURL: string;               // Endereço do servidor
+    private routeListaVoluntarios: string;   // Rota para listar voluntários
+    private routeCadastraVoluntario: string; // Rota para cadastrar voluntário
+    private routeAtualizaVoluntario: string; // Rota para atualizar voluntário
+    private routeRemoveVoluntario: string;   // Rota para remover voluntário
 
     /**
      * Construtor que inicializa as variáveis com as URLs e rotas da API
@@ -65,41 +19,74 @@ class VoluntarioRequests {
         this.serverURL = SERVER_CFG.SERVER_URL;              // Endereço do servidor web
         this.routeListaVoluntarios = '/lista/voluntarios';   // Rota para listar voluntários
         this.routeCadastraVoluntario = '/voluntario/novo';   // Rota para cadastro de voluntário
-        this.routeAtualizaVoluntario = '/remover/voluntario';// Rota para atualização de voluntário
-        this.routeRemoveVoluntario = '/atualizar/voluntario/:idVoluntario'; // Rota para remoção
+        this.routeRemoveVoluntario = '/remover/voluntario';// Rota para atualização de voluntário
+        this.routeAtualizaVoluntario = '/atualizar/voluntario/:idVoluntario'; // Rota para remoção
+    }
+
+    /**
+     * Método que faz uma requisição à API para cadastrar um novo voluntário.
+     */
+    async cadastrarVoluntario(dados: {
+        cpf: string;
+        nome: string;
+        sobrenome: string;
+        endereco: string;
+        email: string;
+        telefone: string;
+        dataNascimento: string;
+    }) {
+        try {
+            const respostaAPI = await fetch(`${this.serverURL}${this.routeCadastraVoluntario}`, {
+                method: "POST",
+                headers: {
+                    "Content-Type": "application/json"
+                },
+                body: JSON.stringify({
+                    cpf: dados.cpf,
+                    nome: dados.nome,
+                    sobrenome: dados.sobrenome,
+                    endereco: dados.endereco,
+                    email: dados.email,
+                    telefone: dados.telefone,
+                    dataNascimento: dados.dataNascimento,
+                    statusVoluntario: true
+                })
+            });
+
+            if (!respostaAPI.ok) {
+                console.error("Erro ao cadastrar voluntário:", await respostaAPI.text());
+                return null;
+            }
+
+            return await respostaAPI.json();
+        } catch (error) {
+            console.error("Erro ao cadastrar voluntário:", error);
+            return null;
+        }
     }
 
     /**
      * Método que faz uma requisição para obter a lista de voluntários cadastrados
-     * @returns Retorna a lista de voluntários em JSON ou null em caso de erro
      */
     async listarVoluntario(): Promise<VoluntarioDTO | null> {
         try {
-            // Faz a requisição no servidor
             const respostaAPI = await fetch(`${this.serverURL}${this.routeListaVoluntarios}`);
-
-            // Se a resposta for ok, converte para JSON e retorna
             if (respostaAPI.ok) {
                 const listaDeVoluntarios: VoluntarioDTO = await respostaAPI.json();
                 return listaDeVoluntarios;
             }
-
-            // Caso contrário, retorna null
             return null;
         } catch (error) {
-            // Loga o erro no console e retorna null
             console.error(`Erro ao fazer a consulta de voluntários: ${error}`);
             return null;
         }
     }
 
     /**
-     * Envia os dados do formulário voluntário para a API 
-     * @param formVoluntario Objeto com os valores do formulário
-     * @returns **true** se cadastro com sucesso, **false** se falha
+     * Envia os dados do formulário voluntário para a API
      */
     async enviaFormularioVoluntario(formVoluntario: string): Promise<boolean> {
-        const token = localStorage.getItem('token'); // recupera o token do localStorage
+        const token = localStorage.getItem('token');
         try {
             const respostaAPI = await fetch(`${this.serverURL}${this.routeCadastraVoluntario}`, {
                 method: 'POST',
@@ -110,7 +97,7 @@ class VoluntarioRequests {
                 body: formVoluntario
             });
 
-            if(!respostaAPI.ok) {
+            if (!respostaAPI.ok) {
                 throw new Error('Erro ao fazer requisição com o servidor.');
             }
 
@@ -121,34 +108,39 @@ class VoluntarioRequests {
         }
     }
 
-    async removerVoluntario (idVoluntario: number): Promise<boolean> {
+    /**
+     * Remove um voluntário da base de dados
+     */
+    async removerVoluntario(idVoluntario: number): Promise<boolean> {
         const token = localStorage.getItem('token');
-
         try {
             const respostaAPI = await fetch(`${this.serverURL}${this.routeRemoveVoluntario}?idVoluntario=${idVoluntario}`, {
                 method: 'PUT',
                 headers: {
-                    'Content-Type': 'application/json',
+                    'Content-type': 'application/json',
                     'x-access-token': `${token}`
-                },
+                }
             });
+
             if(!respostaAPI.ok) {
-                throw new Error('Erro ao fazer requisição com a API.');
+                throw new Error('Erro ao fazer requisição à API.');
             }
 
             return true;
-        }
-        catch (error) {
-            console.error(`Erro ao fazer solições. ${error}`);
+        } catch (error) {
+            console.error(`Erro ao fazer solicitação. ${error}`);
             return false;
         }
     }
 
-    async atualizarVoluntario (formVoluntario: VoluntarioDTO): Promise<boolean> {
+    /**
+     * Atualiza os dados de um voluntário
+     */
+    async atualizarVoluntario(formVoluntario: VoluntarioDTO): Promise<boolean> {
         const token = localStorage.getItem('token');
 
         try {
-            const respostaAPI = await fetch(`${this.serverURL}${this.routeAtualizaVoluntario} ?idVoluntario=${formVoluntario.idVoluntario}`, {
+            const respostaAPI = await fetch(`${this.serverURL}${this.routeAtualizaVoluntario}/${formVoluntario.idVoluntario}`, {
                 method: 'PUT',
                 headers: {
                     'Content-Type': 'application/json',
@@ -157,14 +149,15 @@ class VoluntarioRequests {
                 body: JSON.stringify(formVoluntario)
             });
 
-            if(!respostaAPI.ok) {
-                throw new Error('Erro ao fazer requisição com o servidor.');
+            if (!respostaAPI.ok) {
+                console.error('Erro ao atualizar voluntário:', await respostaAPI.text());
+                throw new Error('Erro ao atualizar voluntário.');
             }
 
             return true;
 
         } catch (error) {
-            console.error(`Erro ao enviar requisição.${error}`);
+            console.error(`Erro ao enviar requisição. ${error}`);
             return false;
         }
     }

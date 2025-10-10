@@ -1,8 +1,10 @@
+const API_SERVER_URL = import.meta.env.VITE_API_SERVER_URL;
+
 /**
  * Configuração de todas as rotas da interface web
  * Todas as rotas são referenciadas em APP_ROUTES
  * e usadas pelo componente AppRoutes (routes.tsx)
- */
+**/
 export const APP_ROUTES = {
   // Página inicial
   ROUTE_HOME: '/',
@@ -28,15 +30,16 @@ export const APP_ROUTES = {
   ROUTE_SOBRE_PROJETOS: '/sobre-projetos',
   ROUTE_EDITAR_PERFIL: '/editar-perfil',
   ROUTE_PERFIL: '/perfil'
-};
+}
 
 // Configuração do servidor e endpoints da API
 export const SERVER_CFG = {
   SERVER_URL: 'http://localhost:3332', // URL base da API
+
   API_ENDPOINTS: {
-    CADASTRO_VOLUNTARIO: '/cadastro/voluntario',
-    CADASTRO_TRABALHO: '/cadastro/trabalho',
-    CADASTRO_PARTICIPACAO: '/cadastro/participacao',
+    CADASTRO_VOLUNTARIO: '/voluntario/novo',
+    CADASTRO_TRABALHO: '/trabalho/novo',
+    CADASTRO_PARTICIPACAO: '/participacao/novo',
 
   },
-};
+}
