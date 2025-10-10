@@ -1,0 +1,48 @@
+.sec-form-trabalho {
+    margin: auto 0;
+}
+
+.sec-form-trabalho h1 {
+    text-align: center;
+    margin-bottom: 2%;
+}
+
+.form-trabalho {
+    width: 70%;
+    display: flex;
+    flex-direction: column;
+    margin: auto auto;
+}
+
+.form-trabalho label {
+    display: flex;
+    flex-direction: column;
+    margin: 1% 0;
+}
+
+.form-trabalho input {
+    margin-top: 0.5%;
+    height: 3vh;
+}
+
+.form-trabalho input[type="submit"] {
+    height: 5vh;
+    border-radius: 8px;
+    background-color: var(--cor-primaria);
+    border: none;
+    font-size: 1.15rem;
+    margin-top: 2%;
+    cursor: pointer;
+}
+
+.input-group {
+    display: flex;
+    flex-direction: row;
+    justify-content: space-between;
+
+    width: 100%;
+}
+
+.input-group label {
+    width: 48%;
+}
