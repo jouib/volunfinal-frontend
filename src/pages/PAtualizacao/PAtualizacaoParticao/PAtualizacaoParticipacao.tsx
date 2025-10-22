@@ -1,6 +1,6 @@
 import { JSX } from 'react';
 import Cabecalho from '../../../components/Cabecalho/Cabecalho';
-import UpdateParticipacao from '../../../components/Cadastro/ UpdateParticipacao/UpdateParticipacao';
+import UpdateParticipacao from '../../../../src/components/LoginForm/Cadastro/UpdateParticipacao';
 import { useParams } from 'react-router-dom';
 
 function PAtualizacaoParticipacao(): JSX.Element {
@@ -14,4 +14,4 @@ function PAtualizacaoParticipacao(): JSX.Element {
     )
 };
 
-export default: PAtualizacaoParticipacao;
+export default PAtualizacaoParticipacao;

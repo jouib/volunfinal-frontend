@@ -46,6 +46,34 @@ class TrabalhoRequests {
         }
     }
 
+    async consultarTrabalho(idTrabalho: number): Promise<TrabalhoDTO | null> {
+        const token = localStorage.getItem('token');
+
+        try {
+            console.log('fazendo consulta');
+            const respostaAPI = await fetch(`${this.serverURL}${this.routeListaTrabalhos}?idTrabalho=${idTrabalho}`, {
+                headers: {
+                    'x-access-token': `${token}`
+                }
+            });
+
+            console.log('resposta: ' + JSON.stringify(respostaAPI));
+
+            // Verifica se a resposta foi bem-sucedida (status HTTP 200-299)
+            if (respostaAPI.ok) {
+                // converte a reposta para um JSON
+                const trabalho: TrabalhoDTO = await respostaAPI.json();
+                // retorna a resposta
+                return trabalho;
+            } else {
+                throw new Error("Não foi possível listar os trabalhos");
+            }
+        } catch (error) {
+            console.error(`Erro ao fazer a consulta de trabalho: ${error}`);
+            return null;
+        }
+    }
+
     /**
      * Envia os dados do formulário de trabalho para cadastro na API
      * @param formTrabalho Objeto com os dados do novo trabalho

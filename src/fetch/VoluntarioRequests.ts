@@ -11,6 +11,7 @@ class VoluntarioRequests {
     private routeCadastraVoluntario: string; // Rota para cadastrar voluntário
     private routeAtualizaVoluntario: string; // Rota para atualizar voluntário
     private routeRemoveVoluntario: string;   // Rota para remover voluntário
+    consultaVoluntario: any;
 
     /**
      * Construtor que inicializa as variáveis com as URLs e rotas da API
@@ -78,6 +79,34 @@ class VoluntarioRequests {
             return null;
         } catch (error) {
             console.error(`Erro ao fazer a consulta de voluntários: ${error}`);
+            return null;
+        }
+    }
+
+    async consultarVoluntrio(idVoluntario: number): Promise<VoluntarioDTO | null> {
+        const token = localStorage.getItem('token');
+
+        try {
+            console.log('fazendo consulta');
+            const respostaAPI = await fetch(`${this.serverURL}${this.routeListaVoluntarios}?idVoluntario=${idVoluntario}`, {
+                headers: {
+                    'x-access-token': `${token}`
+                }
+            });
+
+            console.log('resposta: ' + JSON.stringify(respostaAPI));
+
+            // Verifica se a resposta foi bem-sucedida (status HTTP 200-299)
+            if (respostaAPI.ok) {
+                // converte a reposta para um JSON
+                const voluntario: VoluntarioDTO = await respostaAPI.json();
+                // retorna a resposta
+                return voluntario;
+            } else {
+                throw new Error("Não foi possível listar os voluntários");
+            }
+        } catch (error) {
+            console.error(`Erro ao fazer a consulta de voluntario: ${error}`);
             return null;
         }
     }

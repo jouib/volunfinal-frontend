@@ -55,6 +55,34 @@ class ParticipacaoRequests {
         }
     }
 
+    async consultarParticipacao(idParticipacao: number): Promise<ParticipacaoDTO | null> {
+        const token = localStorage.getItem('token');
+
+        try {
+            console.log('fazendo consulta');
+            const respostaAPI = await fetch(`${this.serverURL}${this.routeListaParticipacao}?idParticipacao=${idParticipacao}`, {
+                headers: {
+                    'x-access-token': `${token}`
+                }
+            });
+
+            console.log('resposta: ' + JSON.stringify(respostaAPI));
+
+            // Verifica se a resposta foi bem-sucedida (status HTTP 200-299)
+            if (respostaAPI.ok) {
+                // converte a reposta para um JSON
+                const participacao: ParticipacaoDTO = await respostaAPI.json();
+                // retorna a resposta
+                return participacao;
+            } else {
+                throw new Error("Não foi possível listar as participações");
+            }
+        } catch (error) {
+            console.error(`Erro ao fazer a consulta de participacao: ${error}`);
+            return null;
+        }
+    }
+
     async enviaFormularioParticipacao(formParticipacao: string): Promise<boolean> {
         const token = localStorage.getItem('token'); // recupera o token do localStorage
         try {
