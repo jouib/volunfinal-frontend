@@ -34,6 +34,8 @@ function TabelaParticipacao(): JSX.Element {
         fetchParticipacoes();
     }, []);
 
+
+
     // Função para deletar uma participação
     const deletar = async (participacao: ParticipacaoDTO) => {
         const confirmar = window.confirm(`Deseja mesmo remover a participação ${participacao.idParticipacao}?`);

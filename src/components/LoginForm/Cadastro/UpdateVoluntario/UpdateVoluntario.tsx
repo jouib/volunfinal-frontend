@@ -30,7 +30,7 @@ function UpdateVoluntario({ idVoluntario }: { idVoluntario: number }): JSX.Eleme
                             dataNascimento: voluntario.dataNascimento?.toDateString() || '',
                             endereco: voluntario.endereco || '',
                             email: voluntario.email || '',
-                            telefone: voluntario.telefone || ''  
+                            telefone: voluntario.telefone || ''  ,
                             senha: voluntario.senha || ''                    
                     })
                 }

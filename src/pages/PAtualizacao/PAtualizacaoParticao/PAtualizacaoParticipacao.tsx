@@ -1,6 +1,6 @@
 import { JSX } from 'react';
 import Cabecalho from '../../../components/Cabecalho/Cabecalho';
-import UpdateParticipacao from '../../../components/Formulario/ UpdateParticipacao/UpdateParticipacao';
+import UpdateParticipacao from '../../../components/Cadastro/ UpdateParticipacao/UpdateParticipacao';
 import { useParams } from 'react-router-dom';
 
 function PAtualizacaoParticipacao(): JSX.Element {

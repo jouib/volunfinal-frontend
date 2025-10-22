@@ -108,6 +108,32 @@ class VoluntarioRequests {
         }
     }
 
+    async enviarFormularioAtualizacaoVoluntario(formVoluntario: VoluntarioDTO): Promise<boolean> {
+        const token = localStorage.getItem('token');
+
+        try {
+            const respostaAPI =
+            await fetch(`${this.serverURL}${this.routeAtualizaVoluntario}
+                ?idVoluntario=${formVoluntario.idVoluntario}`, {
+                    method: 'PUT',
+                    headers: {
+                        'Content-type': 'application/json',
+                        'x-acess-token': `${token}`
+                    },
+                    body: JSON.stringify(formVoluntario)
+                });
+
+            if(!respostaAPI.ok) {
+                throw new Error('Erro ao fazer requisição com servidor');
+            }
+
+            return true;            
+        } catch (error) {
+            console.error(`Erro ao enviar requisição. ${error}`);
+            return false;
+        }
+    }
+
     /**
      * Remove um voluntário da base de dados
      */

@@ -11,8 +11,8 @@ class ParticipacaoRequests {
     private serverURL: string;                  // Variável para o endereço do servidor
     private routeListaParticipacao: string;      // Variável para a rota de listagem de participação
     private routeCadastraParticipacao: string;    // Variável para a rota de cadastro de participação
-    private routeAtualizaParticipacao: string;    // Variável para a rota de atualiação de voluntário
-    private routeRemoveParticipacao: string;      // Variável para a rota de remoção do voluntário
+    private routeAtualizaParticipacao: string;    // Variável para a rota de atualiação de participação
+    private routeRemoveParticipacao: string;      // Variável para a rota de remoção da participação
 
     /**
      * O construtor é executado automaticamente quando a classe é instanciada.
@@ -100,27 +100,28 @@ class ParticipacaoRequests {
         }
     }
 
-    async atualizarParticipacao (formParticipacao: ParticipacaoDTO): Promise<boolean> {
+    async enviarFormularioAtualizacaoParticipacao(formParticipacao: ParticipacaoDTO): Promise<boolean> {
         const token = localStorage.getItem('token');
 
         try {
-            const respostaAPI = await fetch(`${this.serverURL}${this.routeAtualizaParticipacao} ?idParticipacao=${formParticipacao.idParticipacao}`, {
-                method: 'PUT',
-                headers: {
-                    'Content-Type': 'application/json',
-                    'x-access-token': `${token}`
-                },
-                body: JSON.stringify(formParticipacao)
-            });
+            const respostaAPI =
+            await fetch(`${this.serverURL}${this.routeAtualizaParticipacao}
+                ?idParticipacao=${formParticipacao.idParticipacao}`, {
+                    method: 'PUT',
+                    headers: {
+                        'Content-type': 'application/json',
+                        'x-acess-token': `${token}`
+                    },
+                    body: JSON.stringify(formParticipacao)
+                });
 
             if(!respostaAPI.ok) {
-                throw new Error('Erro ao fazer requisição com o servidor.');
+                throw new Error('Erro ao fazer requisição com servidor');
             }
 
-            return true;
-
+            return true;            
         } catch (error) {
-            console.error(`Erro ao enviar requisição.${error}`);
+            console.error(`Erro ao enviar requisição. ${error}`);
             return false;
         }
     }

@@ -2,6 +2,7 @@
 import { SERVER_CFG } from "../appConfig";
 import TrabalhoDTO from "../Interfaces/TrabalhosInterface";
 
+
 /**
  * Classe responsável por fazer as requisições relacionadas aos Trabalhos
  * Esta classe irá se comunicar com a API para listar, cadastrar, atualizar e remover Trabalhos
@@ -69,6 +70,32 @@ class TrabalhoRequests {
             return true;
         } catch (error) {
             console.error(`Erro ao enviar o formulário. ${error}`);
+            return false;
+        }
+    }
+
+    async enviarFormularioAtualizacaoTrabalho(formTrabalho: TrabalhoDTO): Promise<boolean> {
+        const token = localStorage.getItem('token');
+
+        try {
+            const respostaAPI =
+            await fetch(`${this.serverURL}${this.routeAtualizaTrabalho}
+                ?idTrabalho=${formTrabalho.idTrabalho}`, {
+                    method: 'PUT',
+                    headers: {
+                        'Content-type': 'application/json',
+                        'x-acess-token': `${token}`
+                    },
+                    body: JSON.stringify(formTrabalho)
+                });
+
+            if(!respostaAPI.ok) {
+                throw new Error('Erro ao fazer requisição com servidor');
+            }
+
+            return true;            
+        } catch (error) {
+            console.error(`Erro ao enviar requisição. ${error}`);
             return false;
         }
     }
