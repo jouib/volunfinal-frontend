@@ -1,6 +1,6 @@
 import { JSX, useEffect, useState } from "react";
 import estilo from "./UpdateParticipacao.module.css"
-import ParticipacaoRequests from "../../../fetch/ParticipacaoRequests";
+import ParticipacaoRequests from "../../../../fetch/ParticipacaoRequests";
 import { useParams } from "react-router-dom";
 
 

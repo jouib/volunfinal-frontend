@@ -1,6 +1,6 @@
 import { JSX, useEffect, useState } from "react";
 import estilo from "./UpdateTrabalho.module.css"
-import TrabalhoRequests from "../../../fetch/TrabalhoRequests";
+import TrabalhoRequests from "../../../../fetch/TrabalhoRequests";
 
 
 function UpdateTrabalho({ idTrabalho }: { idTrabalho: number }): JSX.Element {

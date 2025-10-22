@@ -1,6 +1,6 @@
 import { JSX, useEffect, useState } from "react";
 import estilo from "./UpdateVoluntario.module.css"
-import VoluntarioRequests from "../../../fetch/VoluntarioRequests";
+import VoluntarioRequests from "../../../../fetch/VoluntarioRequests";
 
 
 function UpdateVoluntario({ idVoluntario }: { idVoluntario: number }): JSX.Element {
