@@ -100,12 +100,17 @@ function TabelaParticipacao(): JSX.Element {
                     header="Ação"
                     headerStyle={{ backgroundColor: '#FBED9B', color: '#000' }}
                     style={{ width: '10%', color: '#fd0000ff' }}
-                    body={(rowdata) => (
+                    body={(rowData) => (
                         <>
                             <button
                                 style={{ width: '100%' }}
-                                onClick={() => deletar(rowdata)}
+                                onClick={() => deletar(rowData)}
                             >Deletar</button>
+
+                            <button 
+                            style={{ width: '100%' }}
+                            onClick={() => window.location.href = `/atualizar/participacao/${rowData.idParticipacao}` }
+                            >Atualizar</button>
                         </>
                     )}
                 />

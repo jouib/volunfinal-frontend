@@ -1,4 +1,5 @@
-import React, { useState, useEffect } from 'react';
+//import React, { useState, useEffect } from 'react';
+import { useEffect, useState } from 'react';
 import { DataTable } from 'primereact/datatable';
 import { Column } from 'primereact/column';
 import VoluntarioRequests from '../../../fetch/VoluntarioRequests';
@@ -95,12 +96,17 @@ function TabelaVoluntario() {
                     header="Ação"
                     headerStyle={{backgroundColor: '#FBED9B', color: '#000' }}
                     style={{ width: '10%', color: '#fd0000ff' }}
-                    body={(rowdata) => (
+                    body={(rowData) => (
                         <>
                             <button
                                 style={{ width: '100%' }}
-                                onClick={() => deletar(rowdata)}
+                                onClick={() => deletar(rowData)}
                             >Deletar</button>
+
+                            <button 
+                            style={{ width: '100%' }}
+                            onClick={() => window.location.href = `/atualizar/voluntario/${rowData.idVoluntario}` }
+                            >Atualizar</button>
                         </>
                     )}
                 />

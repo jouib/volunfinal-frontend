@@ -16,6 +16,12 @@ import PListagemMural from './pages/PListagem/PListaMural/PListaMural';
 import PSobreProjetos from './pages/PSobreProjetos/PSobreProjetos';
 import UserPerfil from './components/UserPerfil/UserPerfil';
 
+
+//páginas de atualização
+import PAtualizacaoVoluntario from './pages/PAtualizacao/PAtualizacaoVoluntario/PAtualizacaoVoluntario';
+import PAtualizacaoTrabalho from './pages/PAtualizacao/PAtualizacaoTrabalho/PAtualizacaoTrabalho';
+import PAtualizacaoParticipacao from './pages/PAtualizacao/PAtualizacaoParticao/PAtualizacaoParticipacao';
+
 // Componentes auxiliares
 import Acesso from './components/Acesso/Acesso';
 import CadastroEscolha from './components/CadastroEscolha/CadastroEscolha';
@@ -69,6 +75,11 @@ function AppRoutes(): JSX.Element {
         <Route path={APP_ROUTES.ROUTE_SOBRE_PROJETOS} element={<PSobreProjetos />} />
         <Route path="/perfil" element={<PrivateRoute><UserPerfil /></PrivateRoute>} />
         <Route path={APP_ROUTES.ROUTE_PERFIL} element={<UserPerfil />} />
+
+        {/* Rotas de Atualização */}
+         <Route path={`${APP_ROUTES.ROUTE_ATUALIZACAO_VOLUNTARIO}/:idVoluntario`} element={<PAtualizacaoVoluntario />}/>
+         <Route path={`${APP_ROUTES.ROUTE_ATUALIZACAO_TRABALHO}/:idTrabalho`} element={<PAtualizacaoTrabalho />}/>
+         <Route path={`${APP_ROUTES.ROUTE_ATUALIZACAO_VOLUNTARIO}/:idParticipacao`} element={<PAtualizacaoParticipacao />}/>
 
       </Routes>
     </BrowserRouter>

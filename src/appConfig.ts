@@ -29,12 +29,16 @@ export const APP_ROUTES = {
   // Outras páginas
   ROUTE_SOBRE_PROJETOS: '/sobre-projetos',
   ROUTE_EDITAR_PERFIL: '/editar-perfil',
-  ROUTE_PERFIL: '/perfil'
+  ROUTE_PERFIL: '/perfil',
+
+  ROUTE_ATUALIZACAO_VOLUNTARIO: '/atualizar/voluntario',
+  ROUTE_ATUALIZACAO_TRABALHO: '/atualizar/trabalho',
+  ROUTE_ATUALIZACAO_PARTICIPACAO: '/atualizar/participacao',
 }
 
 // Configuração do servidor e endpoints da API
 export const SERVER_CFG = {
-  SERVER_URL: 'http://localhost:3332', // URL base da API
+  SERVER_URL: API_SERVER_URL ?? 'http://localhost:3332', // URL base da API
 
   API_ENDPOINTS: {
     CADASTRO_VOLUNTARIO: '/voluntario/novo',

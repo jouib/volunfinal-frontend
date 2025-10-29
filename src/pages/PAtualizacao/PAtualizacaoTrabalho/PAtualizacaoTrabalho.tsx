@@ -1,6 +1,6 @@
 import { JSX } from 'react';
 import Cabecalho from '../../../components/Cabecalho/Cabecalho';
-import UpDateTrabalho from '../../../components/Formulario/UpDateTrabalho/UpDateTrabalho';
+import UpDateTrabalho from '../../../components/LoginForm/Cadastro/UpdateTrabalho/UpdateTrabalho';
 import { useParams } from 'react-router-dom';
 
 function PAtualizacaoTrabalho(): JSX.Element {

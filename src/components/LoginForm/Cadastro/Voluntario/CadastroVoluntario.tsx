@@ -1,6 +1,6 @@
 import { useState, ChangeEvent, FormEvent } from 'react';
 import { useLocation, useNavigate } from 'react-router-dom';
-import '../Voluntario/CadastroVoluntario.css';
+import '../Voluntario/CadastroVoluntario.module.css';
 import Cabecalho from '../../../Cabecalho/Cabecalho';
 import { SERVER_CFG } from '../../../../appConfig'; // usa os endpoints centralizados
 

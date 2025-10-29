@@ -12,8 +12,7 @@ import TabelaVoluntario from '../../../components/Tabelas/TabelaVoluntario/Tabel
 function PListaVoluntarios(): JSX.Element {
     return (
         <div className="pagina-grid">
-            {/* Renderiza o cabeçalho da página */}
-            <Cabecalho />
+           
 
             {/* Renderiza a tabela com a lista de alunos */}
             <TabelaVoluntario />
