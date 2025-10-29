@@ -17,7 +17,7 @@ function UpdateTrabalho({ idTrabalho }: { idTrabalho: number }): JSX.Element {
     useEffect(() => {
         const fetchTrabalho = async () => { //função para obter dados do aluno
             try{
-                const trabalho = await TrabalhoRequests.consultaTrabalho(formData);
+                const trabalho = await TrabalhoRequests.consultarTrabalho(formData);
                 if(trabalho){
                     setFormData({
                             idTrabalho: formData.idTrabalho,
@@ -142,7 +142,7 @@ function UpdateTrabalho({ idTrabalho }: { idTrabalho: number }): JSX.Element {
                     </label>                
                 </div>
 
-                <input type="submit" value="ENVIAR" />
+                <input type="submit" value="ENVIAR" />  
             </form>
         </section>        
         

@@ -1,31 +1,38 @@
-.sec-form-trabalho {
+.sec-form-voluntario {
     margin: auto 0;
 }
 
-.sec-form-trabalho h1 {
+.sec-form-voluntario h1 {
+    display: flex;
     text-align: center;
     margin-bottom: 2%;
 }
 
-.form-trabalho {
+h1 {
+    display: flex;
+    justify-content: center;
+}
+
+.form-voluntario {
+    display: flex;
     width: 70%;
     display: flex;
     flex-direction: column;
     margin: auto auto;
 }
 
-.form-trabalho label {
+.form-voluntario label {
     display: flex;
     flex-direction: column;
     margin: 1% 0;
 }
 
-.form-trabalho input {
+.form-voluntario input {
     margin-top: 0.5%;
     height: 3vh;
 }
 
-.form-trabalho input[type="submit"] {
+.form-voluntario input[type="submit"] {
     height: 5vh;
     border-radius: 8px;
     background-color: var(--cor-primaria);
@@ -38,11 +45,25 @@
 .input-group {
     display: flex;
     flex-direction: row;
-    justify-content: space-between;
-
+    justify-content: center;
+    color: black;
     width: 100%;
 }
 
 .input-group label {
     width: 48%;
+}
+input[type="submit"] {
+    display: flex;
+    background-color: #4CAF50;
+    color: white;
+    border: none;
+    padding: 10px 20px;
+    font-size: 16px;
+    border-radius: 8px;
+    cursor: pointer;     
+    display: flex;
+    margin-top: 2%;
+    height: 35px;
+    width: 200px;
 }
