@@ -7,7 +7,7 @@ import { APP_ROUTES } from '../../appConfig';
 import { useAuth } from '../../contexts/AuthContext';
 
 function Cabecalho(): JSX.Element {
-  // Pega o usuário do contexto de autenticação
+  // Pega o usuário do contexto
   const { user } = useAuth();
 
   // Se existe usuário logado
@@ -34,16 +34,11 @@ function Cabecalho(): JSX.Element {
 
         {/* Avatar clicável leva direto pra editar perfil */}
         {isLoggedIn ? (
-          <Link to={APP_ROUTES.ROUTE_EDITAR_PERFIL} className={estilo.avatarLink}>
+          <Link to={APP_ROUTES.ROUTE_PERFIL} className={estilo.avatarLink}>
             <img src={avatar} alt="Avatar" className={estilo.avatarCabecalho} />
           </Link>
         ) : (
-          // Antes do login, mostra link de Login
-          <Link to={APP_ROUTES.ROUTE_LOGIN}>Login</Link>
-        )}
-
-        {/* Dropdown de acesso (login e cadastro), só aparece se NÃO estiver logado */}
-        {!isLoggedIn && (
+          // Antes do login, mostra apenas o dropdown de acesso
           <div className={estilo.dropdown}>
             <button className={estilo.dropbtn}>Acesso</button>
             <div className={estilo.dropdownContent}>

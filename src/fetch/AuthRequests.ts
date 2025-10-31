@@ -6,9 +6,9 @@ class AuthRequests {
   private routeLogin = "/login";
 
   /**
-   * Envia os dados de login para o backend e retorna true se o login for bem-sucedido
+   * Envia os dados de login para o backend e retorna os dados do usuário se o login for bem-sucedido
    */
-  async login(payload: LoginPayload): Promise<boolean> {
+  async login(payload: LoginPayload): Promise<LoginResponse | null> {
     try {
       // Mostra no console o que vai ser enviado
       console.log("Enviando login:", payload);
@@ -23,7 +23,7 @@ class AuthRequests {
       console.log("Status HTTP:", response.status);
 
       // Lê o corpo da resposta
-      let data;
+      let data: any;
       try {
         data = await response.json();
       } catch (err) {
@@ -34,22 +34,51 @@ class AuthRequests {
       console.log("Resposta do backend:", data);
 
       // Verifica sucesso (campo auth ou success)
-      const sucesso = data.auth === true || data.success === true;
+      const sucesso = data?.auth === true || data?.success === true;
 
       if (sucesso) {
+        // Normaliza os dados do usuário (suporta data.usuario ou data.user ou campos na raiz)
         const usuario = data.usuario || data.user || {};
+        const email = usuario.email ?? data.email ?? "";
+        const idUsuario = usuario.id_usuario ?? usuario.id ?? data.idUsuario ?? "";
+        const nome = usuario.nome ?? usuario.name ?? data.nome ?? "Usuário";
+        const avatarUrl = usuario.avatarUrl ?? data.avatarUrl ?? "";
+        const telefone = usuario.telefone ?? data.telefone ?? "";
+
+        // Construo o objeto respeitando exatamente a interface LoginResponse
+        const loginResp: LoginResponse = {
+          token: data.token ?? "",
+          usuario: {
+            id_usuario: idUsuario,
+            nome,
+            email,
+            telefone,
+            avatarUrl,
+          },
+          // também preencher opções na raiz pra compatibilidade
+          email,
+          idUsuario,
+          nome,
+          avatarUrl,
+          telefone,
+          auth: true,
+        };
+
+        // Salva no localStorage com fallback string pra evitar undefined
         this.persistToken(
-          data.token,
-          usuario.nome || usuario.name || "Usuário",
-          usuario.id_usuario || usuario.id || 0,
+          String(loginResp.token ?? ""),
+          String(nome),
+          String(idUsuario),
           true,
-          usuario.avatarUrl || ""
+          String(avatarUrl)
         );
-        return true;
+
+        // Retorna o objeto com os dados do usuário
+        return loginResp;
       }
 
       // Se não for sucesso, lança erro com a mensagem do backend
-      throw new Error(data.message || "Falha na autenticação");
+      throw new Error(data?.message || "Falha na autenticação");
     } catch (error) {
       console.error("Erro no login:", error);
       throw error;
@@ -62,13 +91,13 @@ class AuthRequests {
   persistToken(
     token: string,
     nomeUsuario: string,
-    idUsuario: number,
+    idUsuario: string,
     isAuth: boolean,
     avatarUrl: string
   ): void {
     localStorage.setItem("token", token);
     localStorage.setItem("nomeUsuario", nomeUsuario);
-    localStorage.setItem("idUsuario", idUsuario.toString());
+    localStorage.setItem("idUsuario", idUsuario);
     localStorage.setItem("isAuth", isAuth.toString());
     localStorage.setItem("avatarUrl", avatarUrl);
   }

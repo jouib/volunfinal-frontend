@@ -1,7 +1,7 @@
-import React, { createContext, useState, ReactNode, useEffect } from 'react';
+import React, { createContext, useState, ReactNode, useEffect, useContext } from 'react';
 import LoginPayload from '../Interfaces/LoginPayload'; // Interface que define username e senha
 import AuthRequests from '../fetch/AuthRequests';
-import { useContext } from 'react';
+import LoginResponse from '../Interfaces/LoginResponse';
 
 // Define os tipos de dados e funções disponíveis no contexto de autenticação
 interface User {
@@ -42,10 +42,10 @@ const AuthProvider: React.FC<{ children: ReactNode }> = ({ children }) => {
 
   // Recupera os dados do usuário do localStorage ao iniciar a aplicação
   useEffect(() => {
-    const email = localStorage.getItem('email');
+    const email = localStorage.getItem('email') || localStorage.getItem('nomeUsuario') || localStorage.getItem('nome');
     const idUsuario = localStorage.getItem('idUsuario');
     const avatarUrl = localStorage.getItem('avatarUrl');
-    const nome = localStorage.getItem('nome');
+    const nome = localStorage.getItem('nome') || localStorage.getItem('nomeUsuario');
     const telefone = localStorage.getItem('telefone');
 
     if (email && idUsuario) {
@@ -56,21 +56,30 @@ const AuthProvider: React.FC<{ children: ReactNode }> = ({ children }) => {
   // Função de login: autentica o usuário e armazena os dados
   const login = async (payload: LoginPayload): Promise<boolean> => {
     try {
-      const success = await AuthRequests.login(payload);
+      const resp: LoginResponse | null = await AuthRequests.login(payload); // retorna LoginResponse
 
-      if (success) {
-        // Recupera os dados do usuário do localStorage
-        const email = localStorage.getItem('email');
-        const idUsuario = localStorage.getItem('idUsuario');
-        const avatarUrl = localStorage.getItem('avatarUrl');
-        const nome = localStorage.getItem('nome');
-        const telefone = localStorage.getItem('telefone');
+      if (resp) {
+        // Prioriza resp.email / resp.idUsuario, se não existir usa resp.usuario.*
+        const email = (resp.email ?? resp.usuario?.email ?? '') as string;
+        const idUsuarioRaw = resp.idUsuario ?? resp.usuario?.id_usuario ?? '';
+        const idUsuario = idUsuarioRaw !== null && idUsuarioRaw !== undefined ? String(idUsuarioRaw) : '';
+        const avatarUrl = (resp.avatarUrl ?? resp.usuario?.avatarUrl ?? '') as string;
+        const nome = (resp.nome ?? resp.usuario?.nome ?? '') as string;
+        const telefone = (resp.telefone ?? resp.usuario?.telefone ?? '') as string;
 
+        // Só seta se tiver email e id
         if (email && idUsuario) {
-          setUser({ email, idUsuario, avatarUrl, nome, telefone });
+          setUser({
+            email,
+            idUsuario,
+            avatarUrl,
+            nome,
+            telefone,
+          });
+          return true;
+        } else {
+          return false;
         }
-
-        return true;
       }
 
       return false;

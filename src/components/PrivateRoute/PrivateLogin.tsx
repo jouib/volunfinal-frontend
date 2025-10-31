@@ -1,18 +1,20 @@
-import { JSX, ReactNode } from "react";
-import { Navigate } from "react-router-dom";
+// Componente que protege rotas que só podem ser acessadas se o usuário estiver logado
+import { JSX } from 'react';
+import { Navigate } from 'react-router-dom';
+import { useAuth } from '../../contexts/AuthContext';
 
-interface PrivateRouteProps {
-  children: ReactNode;
+interface PrivateLoginProps {
+  children: JSX.Element;
 }
 
-const PrivateRoute = ({ children }: PrivateRouteProps): JSX.Element => {
-  const isAuth = localStorage.getItem("isAuth") === "true";
+export default function PrivateLogin({ children }: PrivateLoginProps): JSX.Element {
+  const { user } = useAuth();
 
-  if (!isAuth) {
+  // Se não tiver usuário logado, redireciona pro login
+  if (!user) {
     return <Navigate to="/login" replace />;
   }
 
-  return <>{children}</>;
-};
-
-export default PrivateRoute;
+  // Se estiver logado, renderiza a página normalmente
+  return children;
+}

@@ -79,7 +79,7 @@ function AppRoutes(): JSX.Element {
         {/* Rotas de Atualização */}
          <Route path={`${APP_ROUTES.ROUTE_ATUALIZACAO_VOLUNTARIO}/:idVoluntario`} element={<PAtualizacaoVoluntario />}/>
          <Route path={`${APP_ROUTES.ROUTE_ATUALIZACAO_TRABALHO}/:idTrabalho`} element={<PAtualizacaoTrabalho />}/>
-         <Route path={`${APP_ROUTES.ROUTE_ATUALIZACAO_VOLUNTARIO}/:idParticipacao`} element={<PAtualizacaoParticipacao />}/>
+         <Route path={`${APP_ROUTES.ROUTE_ATUALIZACAO_PARTICIPACAO}/:idParticipacao`} element={<PAtualizacaoParticipacao />}/>
 
       </Routes>
     </BrowserRouter>
