@@ -51,28 +51,27 @@ class AuthRequests {
           usuario: {
             id_usuario: idUsuario,
             nome,
-            email,
-            telefone,
             avatarUrl,
           },
-          // também preencher opções na raiz pra compatibilidade
           email,
           idUsuario,
           nome,
           avatarUrl,
           telefone,
           auth: true,
-        };
+      };
+
 
         // Salva no localStorage com fallback string pra evitar undefined
-        this.persistToken(
-          String(loginResp.token ?? ""),
-          String(nome),
-          String(idUsuario),
-          true,
-          String(avatarUrl)
-        );
-
+       this.persistToken(
+        String(loginResp.token ?? ""),
+        String(nome),
+        String(idUsuario),
+        true,
+        String(avatarUrl)
+      );
+      localStorage.setItem("isLoggedIn", "true");
+      
         // Retorna o objeto com os dados do usuário
         return loginResp;
       }

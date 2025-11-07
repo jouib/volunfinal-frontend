@@ -55,40 +55,38 @@ const AuthProvider: React.FC<{ children: ReactNode }> = ({ children }) => {
 
   // Função de login: autentica o usuário e armazena os dados
   const login = async (payload: LoginPayload): Promise<boolean> => {
-    try {
-      const resp: LoginResponse | null = await AuthRequests.login(payload); // retorna LoginResponse
+  try {
+    const resp: LoginResponse | null = await AuthRequests.login(payload);
 
-      if (resp) {
-        // Prioriza resp.email / resp.idUsuario, se não existir usa resp.usuario.*
-        const email = (resp.email ?? resp.usuario?.email ?? '') as string;
-        const idUsuarioRaw = resp.idUsuario ?? resp.usuario?.id_usuario ?? '';
-        const idUsuario = idUsuarioRaw !== null && idUsuarioRaw !== undefined ? String(idUsuarioRaw) : '';
-        const avatarUrl = (resp.avatarUrl ?? resp.usuario?.avatarUrl ?? '') as string;
-        const nome = (resp.nome ?? resp.usuario?.nome ?? '') as string;
-        const telefone = (resp.telefone ?? resp.usuario?.telefone ?? '') as string;
+    if (resp) {
+      const email = (resp.email ?? (resp.usuario as any)?.email ?? '') as string;
+      const idUsuario = resp.idUsuario ?? (resp.usuario as any)?.id_usuario ?? '';
+      const avatarUrl = (resp.avatarUrl ?? (resp.usuario as any)?.avatarUrl ?? '') as string;
+      const nome = (resp.nome ?? (resp.usuario as any)?.nome ?? '') as string;
+      const telefone = (resp.telefone ?? (resp.usuario as any)?.telefone ?? '') as string;
 
-        // Só seta se tiver email e id
-        if (email && idUsuario) {
-          setUser({
-            email,
-            idUsuario,
-            avatarUrl,
-            nome,
-            telefone,
-          });
-          return true;
-        } else {
-          return false;
-        }
+      if (email && idUsuario) {
+        setUser({ email, idUsuario, avatarUrl, nome, telefone });
+
+    
+        localStorage.setItem("email", email);
+        localStorage.setItem("idUsuario", idUsuario);
+        if (avatarUrl) localStorage.setItem("avatarUrl", avatarUrl);
+        if (nome) localStorage.setItem("nome", nome);
+        if (telefone) localStorage.setItem("telefone", telefone);
+
+        return true;
+      } else {
+        return false;
       }
-
-      return false;
-    } catch (err) {
-      console.error('Erro ao autenticar:', err);
-      return false;
     }
-  };
 
+    return false;
+  } catch (err) {
+    console.error('Erro ao autenticar:', err);
+    return false;
+  }
+}
   // Função para atualizar os dados do usuário
   const updateUser = async (userData: Partial<User>): Promise<void> => {
     try {
