@@ -41,6 +41,7 @@ export const SERVER_CFG = {
   SERVER_URL: API_SERVER_URL ?? 'http://localhost:3332', // URL base da API
 
   API_ENDPOINTS: {
+    LOGIN: '/login',
     CADASTRO_VOLUNTARIO: '/voluntario/novo',
     CADASTRO_TRABALHO: '/trabalho/novo',
     CADASTRO_PARTICIPACAO: '/participacao/novo',

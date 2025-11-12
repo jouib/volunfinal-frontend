@@ -1,4 +1,3 @@
-// Componente que protege rotas que só podem ser acessadas se o usuário estiver logado
 import { JSX } from 'react';
 import { Navigate } from 'react-router-dom';
 import { useAuth } from '../../contexts/AuthContext';
@@ -8,13 +7,10 @@ interface PrivateLoginProps {
 }
 
 export default function PrivateLogin({ children }: PrivateLoginProps): JSX.Element {
-  const { user } = useAuth();
+  const { user, loading } = useAuth();
+  
+  if (loading) return <div>Carregando...</div>; // espera o contexto carregar
+  if (!user) return <Navigate to="/login" replace />; // redireciona se não estiver logado
 
-  // Se não tiver usuário logado, redireciona pro login
-  if (!user) {
-    return <Navigate to="/login" replace />;
-  }
-
-  // Se estiver logado, renderiza a página normalmente
   return children;
 }

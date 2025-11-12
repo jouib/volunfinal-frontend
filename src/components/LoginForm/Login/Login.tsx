@@ -1,4 +1,6 @@
+// pages/PLogin/LoginForm.tsx
 import { JSX, useState, FormEvent } from "react";
+import { useNavigate, useLocation } from "react-router-dom";
 import estilo from "./LoginForm.module.css";
 import AuthRequests from "../../../fetch/AuthRequests";
 import LoginPayload from "../../../Interfaces/LoginPayload";
@@ -8,22 +10,29 @@ function LoginForm(): JSX.Element {
   const [senha, setSenha] = useState("");
   const [erro, setErro] = useState("");
 
-  const handleSubmit = async (e: FormEvent): Promise<void> => {
+  const navigate = useNavigate();
+  const location = useLocation();
+
+  // Pegando a rota que o usuário tentou acessar
+  const from = (location.state as any)?.from || "/";
+
+  const handleSubmit = async (e: FormEvent) => {
     e.preventDefault();
     setErro("");
 
     const login: LoginPayload = { email, senha };
-    console.log("Tentando logar com:", login);
 
     try {
-      const sucesso = await AuthRequests.login(login);
-
-      if (sucesso) {
-        console.log("Login realizado com sucesso, redirecionando...");
-        window.location.href = "/";
+      const resposta = await AuthRequests.login(login);
+      if (resposta && (resposta.token || resposta.auth === true)) {
+        // salva o token
+        localStorage.setItem("token", resposta.token ?? "");
+        // redireciona para onde o usuário queria ir
+        navigate(from, { replace: true });
+      } else {
+        setErro("Email ou senha incorretos.");
       }
     } catch (error) {
-      console.error("Erro no login:", error);
       const msg = error instanceof Error ? error.message : "Erro desconhecido";
       setErro(msg.includes("Falha na autenticação") ? "Email ou senha incorretos." : msg);
     }
@@ -59,13 +68,7 @@ function LoginForm(): JSX.Element {
 
         {erro && <p className={estilo["erro-login"]}>{erro}</p>}
 
-        <button type="submit" className={estilo["login-button"]}>
-          Entrar
-        </button>
-
-        <p className={estilo["texto-criar-conta"]}>
-          Não tem conta? <span className={estilo["link-criar-conta"]}>Crie agora</span>
-        </p>
+        <button type="submit" className={estilo["login-button"]}>Entrar</button>
       </form>
     </section>
   );
