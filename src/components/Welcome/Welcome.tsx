@@ -7,21 +7,9 @@ import imagem1 from '../../assets/imagem1.png';
 import imagem2 from '../../assets/imagem2.png';
 import imagem33 from '../../assets/imagem3.gif';
 import logotipo from '../../assets/logotipo.png';
-import user from '../../assets/user.jpeg';
-
-import { useAuth } from '../../contexts/AuthContext';
 
 function Welcome(): JSX.Element {
   const navigate = useNavigate();
-  const { isAuthenticated, avatarUrl } = useAuth();
-
-  const handleUserImageClick = () => {
-    if (isAuthenticated) {
-      navigate(APP_ROUTES.ROUTE_EDITAR_PERFIL);
-    } else {
-      navigate(APP_ROUTES.ROUTE_LOGIN);
-    }
-  };
 
   return (
     <main className={estilo.principal}>
@@ -53,15 +41,6 @@ function Welcome(): JSX.Element {
       <div className={estilo.direita}>
         <img src={imagem1} alt="imagem1" />
         <img src={imagem2} alt="imagem2" />
-
-        <img
-          src={avatarUrl || user}
-          alt="Imagem do usuário"
-          className={estilo.userImage}
-          onClick={handleUserImageClick}
-          style={{ cursor: 'pointer' }}
-          title={isAuthenticated ? 'Editar Perfil' : 'Cadastrar-se'}
-        />
       </div>
 
       <img src={imagem33} alt="imagem3" className={estilo.imagem33} />

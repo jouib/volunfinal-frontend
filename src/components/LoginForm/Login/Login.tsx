@@ -25,9 +25,8 @@ function LoginForm(): JSX.Element {
     try {
       const resposta = await AuthRequests.login(login);
       if (resposta && (resposta.token || resposta.auth === true)) {
-        // salva o token
         localStorage.setItem("token", resposta.token ?? "");
-        // redireciona para onde o usuário queria ir
+        alert("Login realizado com sucesso!");
         navigate(from, { replace: true });
       } else {
         setErro("Email ou senha incorretos.");

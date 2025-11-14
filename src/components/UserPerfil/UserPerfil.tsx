@@ -60,14 +60,11 @@ const UserPerfil = () => {
 
   return (
     <div className="perfil-container">
-
-      {/* Cabeçalho do perfil */}
       <div className="perfil-header">
         <h2>{isEditing ? 'Editar Perfil' : 'Meu Perfil'}</h2>
         <button onClick={handleLogout} className="logout-btn">Sair</button>
       </div>
 
-      {/* Seção do avatar */}
       <div className="avatar-section">
         <img 
           src={user?.avatarUrl || '/default-avatar.png'} 
@@ -79,7 +76,6 @@ const UserPerfil = () => {
         )}
       </div>
 
-      {/* Modo edição ou visualização */}
       {isEditing ? (
         <div className="edit-form">
           {error && <div className="error-message">{error}</div>}

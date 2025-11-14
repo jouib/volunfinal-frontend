@@ -1,16 +1,27 @@
-import { JSX } from 'react';
-import { Navigate } from 'react-router-dom';
-import { useAuth } from '../../contexts/AuthContext';
+import { useAuth } from "../../contexts/AuthContext";
+import { Navigate, useLocation } from "react-router-dom";
+import { APP_ROUTES } from "../../appConfig";
+import { JSX } from "react";
 
-interface PrivateLoginProps {
+interface PrivateRouteProps {
   children: JSX.Element;
 }
 
-export default function PrivateLogin({ children }: PrivateLoginProps): JSX.Element {
-  const { user, loading } = useAuth();
-  
-  if (loading) return <div>Carregando...</div>; // espera o contexto carregar
-  if (!user) return <Navigate to="/login" replace />; // redireciona se não estiver logado
+function PrivateRoute({ children }: PrivateRouteProps): JSX.Element {
+  const { user } = useAuth();
+  const location = useLocation();
 
+  console.log("🛡️ PrivateRoute:", { user, path: location.pathname });
+
+  // Se não está autenticado, redireciona para login
+  if (!user) {
+    console.log("❌ Não autenticado, redirecionando para login");
+    return <Navigate to={APP_ROUTES.ROUTE_LOGIN} state={{ from: location }} replace />;
+  }
+
+  // Se está autenticado, mostra o conteúdo
+  console.log("✅ Usuário autenticado, mostrando conteúdo protegido");
   return children;
 }
+
+export default PrivateRoute;

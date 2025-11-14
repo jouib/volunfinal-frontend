@@ -1,4 +1,3 @@
-// AppRoutes.tsx
 import { JSX } from "react";
 import { Routes, Route } from "react-router-dom";
 import { APP_ROUTES } from "./appConfig";
@@ -22,34 +21,30 @@ import CadastroVoluntario from "./components/LoginForm/Cadastro/Voluntario/Cadas
 import CadastroParticipacao from "./components/LoginForm/Cadastro/Participacao/CadastroParticipacao";
 import CadastroTrabalho from "./components/LoginForm/Cadastro/Trabalho/CadastroTrabalho";
 import TabelasAbas from "./components/Tabelas/TabelaAba";
-import PrivateRoute from "./components/PrivateRoutes/PrivateRoutes";
 
 function AppRoutes(): JSX.Element {
   return (
     <Routes>
-      {/* Rotas públicas */}
       <Route path={APP_ROUTES.ROUTE_HOME} element={<PHome />} />
       <Route path={APP_ROUTES.ROUTE_ACESSO} element={<Acesso />} />
       <Route path={APP_ROUTES.ROUTE_LOGIN} element={<PLogin />} />
 
-      {/* Fluxo de cadastro */}
       <Route path={APP_ROUTES.ROUTE_CADASTRO_ESCOLHA} element={<CadastroEscolha />} />
       <Route path={APP_ROUTES.ROUTE_CADASTRO_VOLUNTARIO} element={<CadastroVoluntario />} />
       <Route path={APP_ROUTES.ROUTE_CADASTRO_TRABALHO} element={<CadastroTrabalho />} />
       <Route path={APP_ROUTES.ROUTE_CADASTRO_PARTICIPACAO} element={<CadastroParticipacao />} />
 
-      {/* Rotas protegidas */}
-      <Route path={APP_ROUTES.ROUTE_LISTAGEM_VOLUNTARIOS} element={<PrivateRoute><PListaVoluntarios /></PrivateRoute>} />
-      <Route path={APP_ROUTES.ROUTE_LISTAGEM_PARTICIPACAO} element={<PrivateRoute><PListaParticipacao /></PrivateRoute>} />
-      <Route path={APP_ROUTES.ROUTE_LISTAGEM_TRABALHO} element={<PrivateRoute><PListagemTrabalhos /></PrivateRoute>} />
-      <Route path={APP_ROUTES.ROUTE_LISTAGEM_MURAL} element={<PrivateRoute><PListagemMural /></PrivateRoute>} />
-      <Route path={APP_ROUTES.ROUTE_TABELAS} element={<PrivateRoute><TabelasAbas /></PrivateRoute>} />
-      <Route path="/perfil" element={<PrivateRoute><UserPerfil /></PrivateRoute>} />
+      {/* TODAS as rotas são públicas */}
+      <Route path={APP_ROUTES.ROUTE_TABELAS} element={<TabelasAbas />} />
+      <Route path={APP_ROUTES.ROUTE_LISTAGEM_MURAL} element={<PListagemMural />} />
+      <Route path={APP_ROUTES.ROUTE_LISTAGEM_VOLUNTARIOS} element={<PListaVoluntarios />} />
+      <Route path={APP_ROUTES.ROUTE_LISTAGEM_PARTICIPACAO} element={<PListaParticipacao />} />
+      <Route path={APP_ROUTES.ROUTE_LISTAGEM_TRABALHO} element={<PListagemTrabalhos />} />
+      
+      <Route path="/perfil" element={<UserPerfil />} />
 
-      {/* Outras rotas */}
       <Route path={APP_ROUTES.ROUTE_SOBRE_PROJETOS} element={<PSobreProjetos />} />
 
-      {/* Rotas de atualização */}
       <Route path={`${APP_ROUTES.ROUTE_ATUALIZACAO_VOLUNTARIO}/:idVoluntario`} element={<PAtualizacaoVoluntario />} />
       <Route path={`${APP_ROUTES.ROUTE_ATUALIZACAO_TRABALHO}/:idTrabalho`} element={<PAtualizacaoTrabalho />} />
       <Route path={`${APP_ROUTES.ROUTE_ATUALIZACAO_PARTICIPACAO}/:idParticipacao`} element={<PAtualizacaoParticipacao />} />

@@ -20,7 +20,7 @@ interface AuthContextType {
   logout: () => void;
   isAuthenticated: boolean;
   updateUser: (userData: Partial<User>) => Promise<void>;
-  loading: boolean; // <<< adicionado
+  loading: boolean;
 }
 
 const AuthContext = createContext<AuthContextType>({
@@ -32,66 +32,98 @@ const AuthContext = createContext<AuthContextType>({
   avatarUrl: '',
   email: '',
   updateUser: async () => {},
-  loading: true, // <<< adicionado
+  loading: true,
 });
 
 const AuthProvider: React.FC<{ children: ReactNode }> = ({ children }) => {
   const [user, setUser] = useState<User | null>(null);
-  const [loading, setLoading] = useState(true); // <<< novo estado
+  const [loading, setLoading] = useState(true);
 
   // Carrega usuário do localStorage
   useEffect(() => {
-    const email = localStorage.getItem('email');
-    const idUsuario = localStorage.getItem('idUsuario');
-    const avatarUrl = localStorage.getItem('avatarUrl');
-    const nome = localStorage.getItem('nome');
-    const telefone = localStorage.getItem('telefone');
+    const loadUserFromStorage = () => {
+      const email = localStorage.getItem('email');
+      const idUsuario = localStorage.getItem('idUsuario');
+      const avatarUrl = localStorage.getItem('avatarUrl');
+      const nome = localStorage.getItem('nome');
+      const telefone = localStorage.getItem('telefone');
 
-    if (email && idUsuario) {
-      setUser({ email, idUsuario, avatarUrl, nome, telefone });
-    }
-    setLoading(false); // terminou de carregar
+      if (email && idUsuario) {
+        setUser({ 
+          email, 
+          idUsuario, 
+          avatarUrl, 
+          nome, 
+          telefone 
+        });
+      }
+      setLoading(false);
+    };
+
+    loadUserFromStorage();
   }, []);
 
   const login = async (payload: LoginPayload): Promise<boolean> => {
-  try {
-    const resp: LoginResponse | null = await AuthRequests.login(payload);
+    try {
+      const resp: LoginResponse | null = await AuthRequests.login(payload);
 
-    if (!resp) return false;
+      if (!resp) return false;
 
-    const email = resp.email ?? (resp.usuario as any)?.email ?? '';
-    const idUsuario = resp.idUsuario ?? (resp.usuario as any)?.id_usuario ?? '';
-    const avatarUrl = resp.avatarUrl ?? (resp.usuario as any)?.avatarUrl ?? '';
-    const nome = resp.nome ?? (resp.usuario as any)?.nome ?? '';
-    const telefone = resp.telefone ?? (resp.usuario as any)?.telefone ?? '';
+      // Extrai os dados da resposta de forma segura
+      const email = resp.email || '';
+      const idUsuario = resp.idUsuario || (resp as any)?.id_usuario || '';
+      const avatarUrl = resp.avatarUrl || '';
+      const nome = resp.nome || '';
+      const telefone = resp.telefone || '';
 
-    if (email && idUsuario) {
-      const newUser = { email, idUsuario, avatarUrl, nome, telefone };
-      setUser(newUser); // força atualização
-      localStorage.setItem('email', email);
-      localStorage.setItem('idUsuario', idUsuario);
-      if (avatarUrl) localStorage.setItem('avatarUrl', avatarUrl);
-      if (nome) localStorage.setItem('nome', nome);
-      if (telefone) localStorage.setItem('telefone', telefone);
+      if (email && idUsuario) {
+        const newUser = { 
+          email, 
+          idUsuario, 
+          avatarUrl, 
+          nome, 
+          telefone 
+        };
+        
+        // Atualiza estado
+        setUser(newUser);
+        
+        // Salva no localStorage
+        localStorage.setItem("email", email);
+        localStorage.setItem("idUsuario", idUsuario);
+        if (avatarUrl) localStorage.setItem("avatarUrl", avatarUrl);
+        if (nome) localStorage.setItem("nome", nome);
+        if (telefone) localStorage.setItem("telefone", telefone);
+        
+        // Salva o token se existir
+        if (resp.token) {
+          localStorage.setItem("token", resp.token);
+        }
 
-      return true;
+        return true;
+      }
+      return false;
+    } catch (err) {
+      console.error('Erro no login:', err);
+      return false;
     }
-    return false;
-  } catch (err) {
-    console.error(err);
-    return false;
-  }
-};
+  };
 
   const updateUser = async (userData: Partial<User>): Promise<void> => {
     try {
+      // Atualiza localStorage
       if (userData.nome) localStorage.setItem('nome', userData.nome);
       if (userData.telefone) localStorage.setItem('telefone', userData.telefone);
+      if (userData.avatarUrl) localStorage.setItem('avatarUrl', userData.avatarUrl);
 
-      setUser(prev => ({
-        ...prev!,
-        ...userData,
-      }));
+      // Atualiza estado
+      setUser(prev => {
+        if (!prev) return prev;
+        return {
+          ...prev,
+          ...userData,
+        };
+      });
     } catch (err) {
       console.error('Erro ao atualizar usuário:', err);
       throw err;
@@ -99,15 +131,22 @@ const AuthProvider: React.FC<{ children: ReactNode }> = ({ children }) => {
   };
 
   const logout = () => {
-    localStorage.clear();
+    // Limpa localStorage
+    localStorage.removeItem('email');
+    localStorage.removeItem('idUsuario');
+    localStorage.removeItem('avatarUrl');
+    localStorage.removeItem('nome');
+    localStorage.removeItem('telefone');
+    localStorage.removeItem('token');
+    
+    // Limpa estado
     setUser(null);
-    window.location.href = '/login';
   };
 
   const isAuthenticated = !!user;
   const isAuth = isAuthenticated;
-  const avatarUrl = user?.avatarUrl ?? '';
-  const email = user?.email ?? '';
+  const avatarUrl = user?.avatarUrl || '';
+  const email = user?.email || '';
 
   return (
     <AuthContext.Provider
@@ -120,7 +159,7 @@ const AuthProvider: React.FC<{ children: ReactNode }> = ({ children }) => {
         isAuth,
         avatarUrl,
         email,
-        loading, // <<< exposto
+        loading,
       }}
     >
       {children}
@@ -128,6 +167,12 @@ const AuthProvider: React.FC<{ children: ReactNode }> = ({ children }) => {
   );
 };
 
-const useAuth = () => useContext(AuthContext);
+const useAuth = () => {
+  const context = useContext(AuthContext);
+  if (!context) {
+    throw new Error('useAuth deve ser usado dentro de um AuthProvider');
+  }
+  return context;
+};
 
 export { AuthContext, AuthProvider, useAuth };

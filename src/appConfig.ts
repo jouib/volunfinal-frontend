@@ -28,9 +28,10 @@ export const APP_ROUTES = {
 
   // Outras páginas
   ROUTE_SOBRE_PROJETOS: '/sobre-projetos',
-  ROUTE_EDITAR_PERFIL: '/editar-perfil',
   ROUTE_PERFIL: '/perfil',
+  ROUTE_LOGOUT: '/logout', // Adicionei a rota de logout
 
+  // Rotas de atualização
   ROUTE_ATUALIZACAO_VOLUNTARIO: '/atualizar/voluntario',
   ROUTE_ATUALIZACAO_TRABALHO: '/atualizar/trabalho',
   ROUTE_ATUALIZACAO_PARTICIPACAO: '/atualizar/participacao',
@@ -45,6 +46,5 @@ export const SERVER_CFG = {
     CADASTRO_VOLUNTARIO: '/voluntario/novo',
     CADASTRO_TRABALHO: '/trabalho/novo',
     CADASTRO_PARTICIPACAO: '/participacao/novo',
-
   },
 }

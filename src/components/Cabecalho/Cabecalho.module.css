@@ -8,13 +8,11 @@
   font-family: "Arial", sans-serif;
 }
 
-/* Logo */
 .imgLogo img {
   height: 60px;
   width: auto;
 }
 
-/* Navegação geral */
 .links {
   display: flex;
   align-items: center;
@@ -22,7 +20,8 @@
 }
 
 .cabecalho a,
-.dropbtn {
+.dropbtn,
+.logoutBtn {
   text-decoration: none;
   color: #4b1e00;
   font-weight: bold;
@@ -35,12 +34,12 @@
 }
 
 .cabecalho a:hover,
-.dropbtn:hover {
+.dropbtn:hover,
+.logoutBtn:hover {
   transform: scale(1.05);
   color: #7a2d00;
 }
 
-/* Dropdown */
 .dropdown {
   position: relative;
 }
@@ -70,14 +69,24 @@
   text-transform: none;
 }
 
-/* Avatar e ícone de edição */
 .userArea {
   display: flex;
   align-items: center;
-  gap: 0.8rem;
+  gap: 1rem;
 }
 
-.avatarLink {
+.profileLink {
+  display: flex;
+  align-items: center;
+  padding: 0.5rem;
+  border-radius: 4px;
+}
+
+.profileLink:hover {
+  background-color: rgba(255, 255, 255, 0.2);
+}
+
+.avatarContainer {
   display: flex;
   align-items: center;
 }
@@ -90,18 +99,30 @@
   border: 2px solid #4caf50;
 }
 
-.editIconLink {
-  display: flex;
-  align-items: center;
+.logoutBtn {
+  padding: 0.5rem 1rem;
+  border-radius: 4px;
 }
 
-.editIcon {
-  font-size: 1.3rem;
-  color: #4b1e00;
-  transition: color 0.2s ease, transform 0.2s ease;
+.logoutBtn:hover {
+  background-color: rgba(255, 255, 255, 0.2);
+}
+.avatarButton {
+  background: none;
+  border: none;
+  cursor: pointer;
+  padding: 0;
 }
 
-.editIcon:hover {
-  color: #7a2d00;
+.avatarCabecalho {
+  width: 40px;
+  height: 40px;
+  border-radius: 50%;
+  object-fit: cover;
+  border: 2px solid #4caf50;
+  transition: transform 0.2s ease;
+}
+
+.avatarButton:hover .avatarCabecalho {
   transform: scale(1.1);
 }
