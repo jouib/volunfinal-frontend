@@ -78,6 +78,17 @@ const UserPerfil = () => {
             <button className="change-avatar-btn">Alterar Foto</button>
           )}
         </div>
+        <input 
+  type="file"
+  onChange={(e) => {
+    const file = e.target.files?.[0];
+    if (!file) return;
+
+    const url = URL.createObjectURL(file);
+    updateUser({ avatarUrl: url });
+  }}
+/>
+
 
         {isEditing ? (
           <div className="edit-form">
