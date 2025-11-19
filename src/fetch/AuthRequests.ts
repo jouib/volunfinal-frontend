@@ -5,6 +5,7 @@ import LoginResponse from "../Interfaces/LoginResponse";
 class AuthRequests {
     private serverUrl: string;
     private routeLogin: string;
+  updateUser: any;
     
     constructor() {
         this.serverUrl = SERVER_CFG.SERVER_URL;

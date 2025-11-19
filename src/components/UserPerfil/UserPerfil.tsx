@@ -8,138 +8,135 @@ const UserPerfil = () => {
   const { user, updateUser, logout } = useAuth();
   const navigate = useNavigate();
   const location = useLocation();
-  
-  const [nome, setNome] = useState(user?.nome || '');
-  const [email, setEmail] = useState(user?.email || '');
-  const [telefone, setTelefone] = useState(user?.telefone || '');
+
+  const [nome, setNome] = useState('');
+  const [email, setEmail] = useState('');
+  const [telefone, setTelefone] = useState('');
+  const [avatar, setAvatar] = useState('');
   const [isEditing, setIsEditing] = useState(false);
-  const [isLoading, setIsLoading] = useState(false);
-  const [error, setError] = useState('');
+  const [isSaving, setIsSaving] = useState(false);
 
   useEffect(() => {
-    const searchParams = new URLSearchParams(location.search);
-    const editMode = searchParams.get('edit') === 'true';
-    if (editMode) setIsEditing(true);
-  }, [location.search]);
-
-  useEffect(() => {
-    setNome(user?.nome || '');
-    setEmail(user?.email || '');
-    setTelefone(user?.telefone || '');
+    if (user) {
+      setNome(user.nome ?? '');
+      setEmail(user.email ?? '');
+      setTelefone(user.telefone ?? '');
+      setAvatar(user.avatarUrl ?? '');
+    }
   }, [user]);
 
-  const handleSave = async () => {
-    setIsLoading(true);
-    setError('');
+  useEffect(() => {
+    const params = new URLSearchParams(location.search);
+    if (params.get("edit") === "true") setIsEditing(true);
+  }, [location.search]);
+
+  const handleImageChange = (e: any) => {
+    const file = e.target.files?.[0];
+    if (!file) return;
+
+    const reader = new FileReader();
+    reader.onloadend = async () => {
+      const base64 = reader.result as string;
+      setAvatar(base64);
+
+      try {
+        await updateUser({ avatarUrl: base64 });
+        console.log("Imagem atualizada com sucesso");
+      } catch (err) {
+        console.log("Erro ao atualizar imagem", err);
+      }
+    };
+
+    reader.readAsDataURL(file);
+  };
+
+  const salvar = async () => {
+    setIsSaving(true);
+
     try {
-      await updateUser({ nome, telefone });
+      await updateUser({
+        nome,
+        email,
+        telefone,
+        avatarUrl: avatar,
+      });
+
       setIsEditing(false);
-      navigate('/perfil', { replace: true });
-    } catch {
-      setError('Erro ao atualizar perfil. Tente novamente.');
+      navigate("/perfil");
+    } catch (err) {
+      console.log("Erro ao salvar", err);
     } finally {
-      setIsLoading(false);
+      setIsSaving(false);
     }
   };
 
-  const handleLogout = () => {
-    logout();
-    navigate('/');
-  };
-
-  const enterEditMode = () => {
-    setIsEditing(true);
-    navigate('/perfil?edit=true', { replace: true });
-  };
-
-  const cancelEdit = () => {
+  const cancelar = () => {
+    if (user) {
+      setNome(user.nome ?? '');
+      setEmail(user.email ?? '');
+      setTelefone(user.telefone ?? '');
+      setAvatar(user.avatarUrl ?? '');
+    }
     setIsEditing(false);
-    navigate('/perfil', { replace: true });
-    setNome(user?.nome || '');
-    setTelefone(user?.telefone || '');
+    navigate("/perfil");
   };
 
   return (
     <>
       <Cabecalho />
+
       <div className="perfil-container">
         <div className="perfil-header">
-          <h2>{isEditing ? 'Editar Perfil' : 'Meu Perfil'}</h2>
-          <button onClick={handleLogout} className="logout-btn">Sair</button>
+          <h2>{isEditing ? "Editar Perfil" : "Meu Perfil"}</h2>
+          <button onClick={() => { logout(); navigate("/"); }} className="logout-btn">
+            Sair
+          </button>
         </div>
 
         <div className="avatar-section">
-          <img 
-            src={user?.avatarUrl || '/default-avatar.png'} 
-            alt="Avatar" 
-            className="avatar"
-          />
+          <img src={avatar || "/default-avatar.png"} className="avatar" />
+
           {isEditing && (
-            <button className="change-avatar-btn">Alterar Foto</button>
+            <input type="file" accept="image/*" onChange={handleImageChange} />
           )}
         </div>
-        <input 
-  type="file"
-  onChange={(e) => {
-    const file = e.target.files?.[0];
-    if (!file) return;
-
-    const url = URL.createObjectURL(file);
-    updateUser({ avatarUrl: url });
-  }}
-/>
-
 
         {isEditing ? (
           <div className="edit-form">
-            {error && <div className="error-message">{error}</div>}
-            
             <div className="form-group">
               <label>Nome:</label>
-              <input
-                type="text"
-                value={nome}
-                onChange={(e) => setNome(e.target.value)}
-                disabled={isLoading}
-              />
+              <input value={nome} onChange={(e) => setNome(e.target.value)} disabled={isSaving} />
             </div>
 
             <div className="form-group">
               <label>Email:</label>
-              <input
-                type="email"
-                value={email}
-                disabled
-              />
+              <input value={email} onChange={(e) => setEmail(e.target.value)} disabled={isSaving} />
             </div>
 
             <div className="form-group">
               <label>Telefone:</label>
-              <input
-                type="tel"
-                value={telefone}
-                onChange={(e) => setTelefone(e.target.value)}
-                disabled={isLoading}
-              />
+              <input value={telefone} onChange={(e) => setTelefone(e.target.value)} disabled={isSaving} />
             </div>
 
             <div className="button-group">
-              <button onClick={handleSave} className="save-btn" disabled={isLoading}>
-                {isLoading ? 'Salvando...' : 'Salvar'}
+              <button onClick={salvar} className="save-btn" disabled={isSaving}>
+                {isSaving ? "Salvando..." : "Salvar"}
               </button>
-              <button onClick={cancelEdit} className="cancel-btn" disabled={isLoading}>
+              <button onClick={cancelar} className="cancel-btn" disabled={isSaving}>
                 Cancelar
               </button>
             </div>
           </div>
         ) : (
           <div className="info-section">
-            <p><strong>Nome:</strong> {user?.nome || 'Não informado'}</p>
+            <p><strong>Nome:</strong> {user?.nome}</p>
             <p><strong>Email:</strong> {user?.email}</p>
-            <p><strong>Telefone:</strong> {user?.telefone || 'Não informado'}</p>
+            <p><strong>Telefone:</strong> {user?.telefone}</p>
 
             <div className="button-group">
-              <button onClick={enterEditMode} className="edit-btn">Editar Perfil</button>
+              <button onClick={() => navigate("/perfil?edit=true")} className="edit-btn">
+                Editar Perfil
+              </button>
             </div>
           </div>
         )}
