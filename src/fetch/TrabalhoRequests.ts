@@ -46,7 +46,7 @@ class TrabalhoRequests {
         }
     }
 
-    async consultarTrabalho(idTrabalho: number): Promise<TrabalhoDTO | null> {
+    async consultaTrabalho(idTrabalho: number): Promise<TrabalhoDTO | null> {
         const token = localStorage.getItem('token');
 
         try {

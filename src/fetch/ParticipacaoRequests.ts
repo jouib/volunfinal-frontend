@@ -55,7 +55,7 @@ class ParticipacaoRequests {
         }
     }
 
-    async consultarParticipacao(idParticipacao: number): Promise<ParticipacaoDTO | null> {
+    async consultaParticipacao(idParticipacao: number): Promise<ParticipacaoDTO | null> {
         const token = localStorage.getItem('token');
 
         try {
@@ -138,7 +138,7 @@ class ParticipacaoRequests {
                     method: 'PUT',
                     headers: {
                         'Content-type': 'application/json',
-                        'x-acess-token': `${token}`
+                        'x-access-token': `${token}`
                     },
                     body: JSON.stringify(formParticipacao)
                 });

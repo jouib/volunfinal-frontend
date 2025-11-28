@@ -4,7 +4,7 @@ import ParticipacaoRequests from "../../../../fetch/ParticipacaoRequests";
 import { useParams } from "react-router-dom";
 
 
-function UpdateParticipacao({ }: { idParticipacao: number }): JSX.Element {
+function UpdateParticipacao({ }: { idParticipacao: string }): JSX.Element {
         const [formData, setFormData] = useState({
         idParticipacao: '',
         idTrabalho: '',
@@ -25,7 +25,7 @@ function UpdateParticipacao({ }: { idParticipacao: number }): JSX.Element {
                             idParticipacao: formData.idParticipacao,
                             idTrabalho: formData.idTrabalho,
                             idVoluntario: formData.idVoluntario,
-                            quantidadeVagas: participacao.quantidadeVagas || '',
+                            quantidadeVagas: formData.quantidadeVagas,
                             duracao: participacao.duracao || '',
                             atividadeTrabalho: participacao.atividadeTrabalho || ''                   
                     })
@@ -42,7 +42,7 @@ function UpdateParticipacao({ }: { idParticipacao: number }): JSX.Element {
         setFormData({ ...formData, [nome]: valor });
     };
 
-        const handleSubmit = async (formData: { idParticipacao: number; idTrabalho: number; idVoluntario:number; quantidadeVagas: string; duracao: string; atividadeTrabalho: string;  }) => {
+        const handleSubmit = async (formData: { idParticipacao: string; idTrabalho: string; idVoluntario:string; quantidadeVagas: string; duracao: string; atividadeTrabalho: string;  }) => {
             const formDataToSend = {
                  ...formData,
                  duracao: formData.duracao ? 
@@ -61,9 +61,9 @@ function UpdateParticipacao({ }: { idParticipacao: number }): JSX.Element {
         <section className={estilo['sec-form-participacao']}>
             <h1>Atualizar participação</h1>
             <form action="post" onSubmit={(e) => { e.preventDefault(); handleSubmit({
-                idTrabalho: Number(formData.idTrabalho),
-                idVoluntario: Number(formData.idTrabalho),
-                idParticipacao: Number(formData.idParticipacao),
+                idTrabalho: formData.idTrabalho,
+                idVoluntario: formData.idTrabalho,
+                idParticipacao: formData.idParticipacao,
                 quantidadeVagas: formData.quantidadeVagas,
                 duracao: formData.duracao,
                 atividadeTrabalho: formData.atividadeTrabalho
@@ -117,6 +117,7 @@ function UpdateParticipacao({ }: { idParticipacao: number }): JSX.Element {
                             name="quantidadeVagas"
                             id="quantidadeVagas"
                             value={formData.quantidadeVagas}
+                            required
                             onChange={(e) => handleChange("quantidadeVagas", e.target.value)}
                         />
                     </label>
@@ -124,7 +125,7 @@ function UpdateParticipacao({ }: { idParticipacao: number }): JSX.Element {
                     <label htmlFor="">
                         Duração
                         <input
-                            type="date"
+                            type="string"
                             name="duracao"
                             id="duracao"
                             value={formData.duracao}

@@ -23,9 +23,9 @@ function UpdateVoluntario({ idVoluntario }: { idVoluntario: number }): JSX.Eleme
                 const voluntario = await VoluntarioRequests.consultaVoluntario(formData.idVoluntario);
                 if(voluntario){
                     setFormData({
-                            idVoluntario: formData.idVoluntario,
+                            idVoluntario: idVoluntario,
                             cpf: voluntario.cpf || '',
-                            nome: voluntario.nome || '',
+                            nome: String(voluntario.nome) || '',
                             sobrenome: voluntario.sobrenome || '',
                             dataNascimento: voluntario.dataNascimento?.toDateString() || '',
                             endereco: voluntario.endereco || '',
@@ -46,7 +46,7 @@ function UpdateVoluntario({ idVoluntario }: { idVoluntario: number }): JSX.Eleme
         setFormData({ ...formData, [nome]: valor });
     };
 
-        const handleSubmit = async (formData: { idVoluntario: number; nome: string; sobrenome: string; dataNascimento: string; endereco: string; email: string; telefone: string; senha: string; }) => {
+        const handleSubmit = async (formData: { idVoluntario: number; cpf: string, nome: string; sobrenome: string; dataNascimento: string; endereco: string; email: string; telefone: string; senha: string; }) => {
             const formDataToSend = {
                  ...formData,
                  dataNascimento: formData.dataNascimento ? 
@@ -57,7 +57,7 @@ function UpdateVoluntario({ idVoluntario }: { idVoluntario: number }): JSX.Eleme
             if (resposta) {
                 alert('Voluntario cadastrado com sucesso.');
             } else {
-                alert('Erro ao cadastrar voluntario.');
+                alert('Erro ao atualizar voluntario.');
             }
         }
 
@@ -110,13 +110,25 @@ function UpdateVoluntario({ idVoluntario }: { idVoluntario: number }): JSX.Eleme
                     <label htmlFor="">
                         Telefone
                         <input
-                            type="number"
+                            type="text"
                             name="telefone"
                             id="telefone"
                             value={formData.telefone}
                             minLength={10}
                             maxLength={13}
-                            onChange={(e) => handleChange("celular", e.target.value)}
+                            onChange={(e) => handleChange("telefone", e.target.value)}
+                        />
+                    </label>
+                    <label htmlFor="">
+                        CPF
+                        <input
+                            type="text"
+                            name="cpf"
+                            id="cpf"
+                            value={formData.cpf}
+                            minLength={10}
+                            maxLength={13}
+                            onChange={(e) => handleChange("cpf", e.target.value)}
                         />
                     </label>
                 </div>
@@ -149,7 +161,7 @@ function UpdateVoluntario({ idVoluntario }: { idVoluntario: number }): JSX.Eleme
                     <label htmlFor="">
                         Senha
                         <input
-                            type="senha"
+                            type="password"
                             name="senha"
                             id="senha"
                             value={formData.senha}

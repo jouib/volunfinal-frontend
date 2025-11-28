@@ -34,7 +34,7 @@ class VoluntarioRequests {
         endereco: string;
         email: string;
         telefone: string;
-        dataNascimento: string;
+        dataNascimento: Date;
     }) {
         try {
             const respostaAPI = await fetch(`${this.serverURL}${this.routeCadastraVoluntario}`, {

@@ -1,97 +1,103 @@
 import { JSX, useEffect, useState } from "react";
-import estilo from "./UpdateTrabalho.module.css"
+import estilo from "./UpdateTrabalho.module.css";
 import TrabalhoRequests from "../../../../fetch/TrabalhoRequests";
 
-
-function UpdateTrabalho({ idTrabalho }: { idTrabalho: number }): JSX.Element {
-        const [formData, setFormData] = useState({
-        idTrabalho: idTrabalho,
-        nomeTrabalho: '',
-        ongResponsavel: '',
-        localizacao: '',
-        dataInicio: '',
-        dataTermino: ''
-    });
-
-    // busca informações do aluno para preencher o formulário
-    useEffect(() => {
-        const fetchTrabalho = async () => { //função para obter dados do aluno
-            try{
-                const trabalho = await TrabalhoRequests.consultarTrabalho(formData);
-                if(trabalho){
-                    setFormData({
-                            idTrabalho: formData.idTrabalho,
-                            nomeTrabalho: trabalho.nomeTrabalho || '',
-                            ongResponsavel: trabalho.ongResponsavel || '',
-                            localizacao: trabalho.localizacao || '',
-                            dataInicio: trabalho.dataInicio?.toDateString() || '',
-                            dataTermino: trabalho.dataTermino?.toDateString()|| ''
-
-                    })
-                }
-            } catch (error) {
-                console.error(`Erro ao buscar dados do trabalho. ${error}`);
-            }
-
-            fetchTrabalho();
-        }
-    }, [])
-
-        const handleChange = (nome: string, valor: string) => {
-        setFormData({ ...formData, [nome]: valor });
-    };
-
-        const handleSubmit = async (formData: { idTrabalho: number; nomeTrabalho: string; ongResponsavel: string; dataInicio: string; dataTermino: string;}) => {
-            const formDataToSend = {
-                 ...formData,
-                 dataInicio: formData.dataInicio ? 
-                    new Date(formData.dataInicio) : undefined,
-                
-                dataTermino: formData.dataTermino ?
-                new Date(formData.dataTermino) : undefined
+interface FormDataTrabalho {
+    idTrabalho: number;
+    nomeTrabalho: string;
+    ongResponsavel: string;
+    localizacao: string;
+    dataInicio: string;
+    dataTermino: string;
 }
 
-            const resposta = await TrabalhoRequests.enviarFormularioAtualizacaoTrabalho(formDataToSend);
-            if (resposta) {
-                alert('Trabalho cadastrado com sucesso.');
-            } else {
-                alert('Erro ao cadastrar trabalho.');
-            }
-        }
+function UpdateTrabalho({ idTrabalho }: { idTrabalho: number }): JSX.Element {
+    const [formData, setFormData] = useState<FormDataTrabalho>({
+        idTrabalho: idTrabalho,
+        nomeTrabalho: "",
+        ongResponsavel: "",
+        localizacao: "",
+        dataInicio: "",
+        dataTermino: "",
+    });
 
-    return(
-        <section className={estilo['sec-form-trabalho']}>
+    useEffect(() => {
+        const fetchTrabalho = async () => {
+            try {
+                const trabalho = await TrabalhoRequests.consultaTrabalho(formData.idTrabalho);
+
+                if (trabalho) {
+                    setFormData({
+                        idTrabalho: formData.idTrabalho,
+                        nomeTrabalho: trabalho.nomeTrabalho || "",
+                        ongResponsavel: trabalho.ongResponsavel || "",
+                        localizacao: trabalho.localizacao || "",
+                        dataInicio: trabalho.dataInicio
+                            ? new Date(trabalho.dataInicio).toISOString().split("T")[0]
+                            : "",
+                        dataTermino: trabalho.dataTermino
+                            ? new Date(trabalho.dataTermino).toISOString().split("T")[0]
+                            : "",
+                    });
+                }
+            } catch (error) {
+                console.error("Erro ao buscar dados do trabalho:", error);
+            }
+        };
+
+        fetchTrabalho();
+    }, []);
+
+    const handleChange = (campo: string, valor: string) => {
+        setFormData({ ...formData, [campo]: valor });
+    };
+
+    const handleSubmit = async (form: FormDataTrabalho) => {
+        const formDataToSend = {
+            ...form,
+            dataInicio: form.dataInicio ? new Date(form.dataInicio) : undefined,
+            dataTermino: form.dataTermino ? new Date(form.dataTermino) : undefined,
+        };
+
+        const resposta = await TrabalhoRequests.enviarFormularioAtualizacaoTrabalho(formDataToSend);
+
+        if (resposta) {
+            alert("Trabalho atualizado com sucesso.");
+        } else {
+            alert("Erro ao atualizar trabalho.");
+        }
+    };
+
+    return (
+        <section className={estilo["sec-form-trabalho"]}>
             <h1>Atualizar Trabalho</h1>
-            <form 
+            <form
                 onSubmit={(e) => {
                     e.preventDefault();
                     handleSubmit(formData);
-                 }}
-                className={estilo['form-voluntario']}
+                }}
+                className={estilo["form-voluntario"]}
             >
-                <div className={estilo['input-group']}>
-                    <label htmlFor="NomeTrabalho">
+                <div className={estilo["input-group"]}>
+                    <label>
                         Nome do Trabalho
                         <input
                             type="text"
                             name="nomeTrabalho"
-                            id="nomeTrabalho"
                             value={formData.nomeTrabalho}
                             required
                             minLength={3}
                             onChange={(e) => handleChange("nomeTrabalho", e.target.value)}
                         />
-                        </label>
+                    </label>
                 </div>
-                    
 
-                <div className={estilo['input-group']}>
-                    <label htmlFor="">
+                <div className={estilo["input-group"]}>
+                    <label>
                         Ong Responsável
                         <input
                             type="text"
                             name="ongResponsavel"
-                            id="ongResponsavel"
                             value={formData.ongResponsavel}
                             required
                             minLength={3}
@@ -100,13 +106,12 @@ function UpdateTrabalho({ idTrabalho }: { idTrabalho: number }): JSX.Element {
                     </label>
                 </div>
 
-                 <div className={estilo['input-group']}>
-                    <label htmlFor="">
+                <div className={estilo["input-group"]}>
+                    <label>
                         Localização
                         <input
                             type="text"
                             name="localizacao"
-                            id="localizao"
                             value={formData.localizacao}
                             required
                             minLength={3}
@@ -115,39 +120,34 @@ function UpdateTrabalho({ idTrabalho }: { idTrabalho: number }): JSX.Element {
                     </label>
                 </div>
 
-
-                <div className={estilo['input-group']}>
-                    <label htmlFor="">
-                        Data de Inicio
+                <div className={estilo["input-group"]}>
+                    <label>
+                        Data de Início
                         <input
                             type="date"
                             name="dataInicio"
-                            id="dataInicio"
                             value={formData.dataInicio}
                             onChange={(e) => handleChange("dataInicio", e.target.value)}
                         />
                     </label>
                 </div>
 
-                <div className={estilo['input-group']}>
-                    <label htmlFor="">
-                        Data de Termino
+                <div className={estilo["input-group"]}>
+                    <label>
+                        Data de Término
                         <input
                             type="date"
                             name="dataTermino"
-                            id="dataTermino"
                             value={formData.dataTermino}
                             onChange={(e) => handleChange("dataTermino", e.target.value)}
                         />
-                    </label>                
+                    </label>
                 </div>
 
-                <input type="submit" value="ENVIAR" />  
+                <input type="submit" value="ENVIAR" />
             </form>
-        </section>        
-        
-    )
-} 
-
+        </section>
+    );
+}
 
 export default UpdateTrabalho;
