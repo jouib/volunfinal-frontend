@@ -45,9 +45,6 @@ function TabelaVoluntario() {
         <>
             <Cabecalho/>
 
-            <Link to={APP_ROUTES.ROUTE_CADASTRO_VOLUNTARIO} className={estilo['anc-pag-cadastro']}>
-                CADASTRAR VOLUNTÁRIO
-            </Link>
 
             <div className={estilo['botoes-tabelas']}>
                 <button onClick={() => navigate('/tabelas?aba=voluntario')}>Voluntários</button>
@@ -56,7 +53,23 @@ function TabelaVoluntario() {
             </div>
 
             <main className={estilo['table-voluntario-container']}>
-                <h1 className={estilo['h1-titulo']}>Mural de Voluntários</h1>
+                <h1 className={estilo['h1-titulo']}>Lista de Voluntários</h1>
+
+                {/* Botões Adicionar e Voltar */}
+                <div className={estilo['acoes-tabela']}>
+                    <button
+                        className={estilo['adicionar']}
+                        onClick={() => (window.location.href = '/cadastro/trabalho')}
+                    >
+                        Adicionar
+                    </button>
+                    <button
+                        className={estilo['voltar']}
+                        onClick={() => (window.location.href = '/tabelas')}
+                    >
+                        Voltar
+                    </button>
+                </div>
 
                 <DataTable
                     value={voluntarios}

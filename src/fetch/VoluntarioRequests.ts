@@ -11,7 +11,6 @@ class VoluntarioRequests {
     private routeCadastraVoluntario: string; // Rota para cadastrar voluntário
     private routeAtualizaVoluntario: string; // Rota para atualizar voluntário
     private routeRemoveVoluntario: string;   // Rota para remover voluntário
-    consultaVoluntario: any;
 
     /**
      * Construtor que inicializa as variáveis com as URLs e rotas da API
@@ -21,7 +20,7 @@ class VoluntarioRequests {
         this.routeListaVoluntarios = '/lista/voluntarios';   // Rota para listar voluntários
         this.routeCadastraVoluntario = '/voluntario/novo';   // Rota para cadastro de voluntário
         this.routeRemoveVoluntario = '/remover/voluntario';// Rota para atualização de voluntário
-        this.routeAtualizaVoluntario = '/atualizar/voluntario/:idVoluntario'; // Rota para remoção
+        this.routeAtualizaVoluntario = '/atualizar/voluntario'; // Rota para remoção
     }
 
     /**
@@ -83,33 +82,31 @@ class VoluntarioRequests {
         }
     }
 
-    async consultarVoluntrio(idVoluntario: number): Promise<VoluntarioDTO | null> {
-        const token = localStorage.getItem('token');
+    async consultaVoluntario(idVoluntario: number): Promise<VoluntarioDTO | null> {
+    const token = localStorage.getItem('token');
 
-        try {
-            console.log('fazendo consulta');
-            const respostaAPI = await fetch(`${this.serverURL}${this.routeListaVoluntarios}?idVoluntario=${idVoluntario}`, {
+    try {
+        const respostaAPI = await fetch(
+            `${this.serverURL}/voluntario/${idVoluntario}`,
+            {
                 headers: {
                     'x-access-token': `${token}`
                 }
-            });
-
-            console.log('resposta: ' + JSON.stringify(respostaAPI));
-
-            // Verifica se a resposta foi bem-sucedida (status HTTP 200-299)
-            if (respostaAPI.ok) {
-                // converte a reposta para um JSON
-                const voluntario: VoluntarioDTO = await respostaAPI.json();
-                // retorna a resposta
-                return voluntario;
-            } else {
-                throw new Error("Não foi possível listar os voluntários");
             }
-        } catch (error) {
-            console.error(`Erro ao fazer a consulta de voluntario: ${error}`);
-            return null;
+        );
+
+        if (respostaAPI.ok) {
+            return await respostaAPI.json(); // objeto único
+        } else {
+            throw new Error("Não foi possível buscar o voluntário");
         }
+
+    } catch (error) {
+        console.error(`Erro ao consultar voluntário: ${error}`);
+        return null;
     }
+}
+
 
     /**
      * Envia os dados do formulário voluntário para a API
@@ -138,30 +135,32 @@ class VoluntarioRequests {
     }
 
     async enviarFormularioAtualizacaoVoluntario(formVoluntario: VoluntarioDTO): Promise<boolean> {
-        const token = localStorage.getItem('token');
+    const token = localStorage.getItem('token');
 
-        try {
-            const respostaAPI =
-            await fetch(`${this.serverURL}${this.routeAtualizaVoluntario}
-                ?idVoluntario=${formVoluntario.idVoluntario}`, {
-                    method: 'PUT',
-                    headers: {
-                        'Content-type': 'application/json',
-                        'x-acess-token': `${token}`
-                    },
-                    body: JSON.stringify(formVoluntario)
-                });
-
-            if(!respostaAPI.ok) {
-                throw new Error('Erro ao fazer requisição com servidor');
+    try {
+        const respostaAPI = await fetch(
+            `${this.serverURL}${this.routeAtualizaVoluntario}/${formVoluntario.idVoluntario}`,
+            {
+                method: "PUT",
+                headers: {
+                    "Content-Type": "application/json",
+                    "x-access-token": `${token}`
+                },
+                body: JSON.stringify(formVoluntario)
             }
+        );
 
-            return true;            
-        } catch (error) {
-            console.error(`Erro ao enviar requisição. ${error}`);
-            return false;
+        if (!respostaAPI.ok) {
+            throw new Error("Erro ao fazer requisição com servidor");
         }
+
+        return true;
+    } catch (error) {
+        console.error(`Erro ao enviar requisição. ${error}`);
+        return false;
     }
+}
+
 
     /**
      * Remove um voluntário da base de dados

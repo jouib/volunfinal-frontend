@@ -220,3 +220,43 @@
         width: 100%;
     }
 }
+
+
+/* Botões de ação fora da tabela (Adicionar, Voltar) */
+.acoes-tabela {
+    display: flex;
+    justify-content: flex-end;
+    gap: 1rem;
+    margin-bottom: 1rem;
+}
+
+.acoes-tabela button {
+    padding: 0.6rem 1.2rem;
+    border: none;
+    border-radius: 6px;
+    font-weight: bold;
+    cursor: pointer;
+    transition: 0.3s;
+    font-size: 1rem;
+}
+
+.acoes-tabela .adicionar {
+    background-color: #80d6f0;
+    color: #3e1f00;
+}
+
+.acoes-tabela .adicionar:hover {
+    background-color: #4fc3f7;
+    color: white;
+}
+
+.acoes-tabela .voltar {
+    background-color: #f4a261;
+    color: #3e1f00;
+}
+
+.acoes-tabela .voltar:hover {
+    background-color: #e76f51;
+    color: white;
+}
+

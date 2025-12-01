@@ -1,6 +1,6 @@
 import { JSX } from 'react';
 import Cabecalho from '../../../components/Cabecalho/Cabecalho';
-import UpDateVoluntario from '../../../components/LoginForm/Cadastro/UpdateVoluntario/UpdateVoluntario';
+import UpdateVoluntario from '../../../components/LoginForm/Cadastro/UpdateVoluntario/UpdateVoluntario';
 import { useParams } from 'react-router-dom';
 
 function PAtualizacaoVoluntario(): JSX.Element {
@@ -9,7 +9,7 @@ function PAtualizacaoVoluntario(): JSX.Element {
     return (
         <div className="pagina-grid">
             <Cabecalho/>
-            <UpDateVoluntario idVoluntario={Number(idVoluntario)}/>
+            <UpdateVoluntario idVoluntario={Number(idVoluntario)}/>
         </div>
     );
 }

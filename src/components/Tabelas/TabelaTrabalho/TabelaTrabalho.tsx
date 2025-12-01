@@ -7,7 +7,8 @@ import { Column } from 'primereact/column'; // Representa uma coluna da tabela
 
 // Importa o serviço responsável pelas requisições relacionadas a trabalhos
 import TrabalhoRequests from '../../../fetch/TrabalhoRequests';
-
+import { APP_ROUTES } from '../../../appConfig';
+import { Link } from 'react-router-dom';
 // Importa o arquivo CSS com estilos específicos para este componente
 import estilo from './TabelaTrabalho.module.css';
 import TrabalhoDTO from '../../../Interfaces/TrabalhosInterface';
@@ -56,6 +57,7 @@ function TabelaTrabalho(): JSX.Element {
             {/* Cabeçalho fixo no topo */}
             <Cabecalho />
 
+
             {/* Botões principais de navegação entre tabelas */}
             <div className={estilo['botoes-tabelas']}>
                 <button onClick={() => (window.location.href = '/tabelas?aba=voluntario')}>
@@ -88,7 +90,7 @@ function TabelaTrabalho(): JSX.Element {
                     >
                         Voltar
                     </button>
-                </div>
+                </div>1
 
                 {/* Componente DataTable da PrimeReact */}
                 <DataTable

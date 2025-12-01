@@ -1,79 +1,94 @@
-import { JSX, useEffect, useState } from "react";
-import estilo from "./UpdateVoluntario.module.css"
+import { useEffect, useState, JSX } from "react";
+import { useNavigate } from "react-router-dom"; // <-- IMPORTANTE
+import estilo from "./UpdateVoluntario.module.css";
 import VoluntarioRequests from "../../../../fetch/VoluntarioRequests";
 
-
 function UpdateVoluntario({ idVoluntario }: { idVoluntario: number }): JSX.Element {
-        const [formData, setFormData] = useState({
+
+    const navigate = useNavigate(); // <-- CRIA O NAVEGADOR
+
+    const [formData, setFormData] = useState({
         idVoluntario: idVoluntario,
-        cpf: '',
-        nome: '',
-        sobrenome: '',
-        dataNascimento: '',
-        endereco: '',
-        email: '',
-        telefone: '',
-        senha: ''
+        cpf: "",
+        nome: "",
+        sobrenome: "",
+        dataNascimento: "",
+        endereco: "",
+        email: "",
+        telefone: "",
+        senha: ""
     });
 
-    // busca informações do aluno para preencher o formulário
     useEffect(() => {
-        const fetchVoluntario = async () => { //função para obter dados do aluno
-            try{
-                const voluntario = await VoluntarioRequests.consultaVoluntario(formData.idVoluntario);
-                if(voluntario){
+        const fetchVoluntario = async () => {
+            try {
+                const voluntario = await VoluntarioRequests.consultaVoluntario(idVoluntario);
+
+                console.log("Voluntário recebido da API:", voluntario);
+
+                if (voluntario) {
                     setFormData({
-                            idVoluntario: idVoluntario,
-                            cpf: voluntario.cpf || '',
-                            nome: String(voluntario.nome) || '',
-                            sobrenome: voluntario.sobrenome || '',
-                            dataNascimento: voluntario.dataNascimento?.toDateString() || '',
-                            endereco: voluntario.endereco || '',
-                            email: voluntario.email || '',
-                            telefone: voluntario.telefone || ''  ,
-                            senha: voluntario.senha || ''                    
-                    })
+                        idVoluntario,
+                        cpf: voluntario.cpf || "",
+                        nome: voluntario.nome || "",
+                        sobrenome: voluntario.sobrenome || "",
+                        dataNascimento: voluntario.dataNascimento
+                            ? new Date(voluntario.dataNascimento).toISOString().substring(0, 10)
+                            : "",
+                        endereco: voluntario.endereco || "",
+                        email: voluntario.email || "",
+                        telefone: voluntario.telefone || "",
+                        senha: voluntario.senha || ""
+                    });
                 }
             } catch (error) {
-                console.error(`Erro ao buscar dados do voluntario. ${error}`);
+                console.error("Erro ao carregar voluntário:", error);
             }
+        };
 
-            fetchVoluntario();
-        }
-    }, [])
+        fetchVoluntario();
+    }, [idVoluntario]);
 
-        const handleChange = (nome: string, valor: string) => {
-        setFormData({ ...formData, [nome]: valor });
+    const handleChange = (campo: string, valor: string) => {
+        setFormData((prev) => ({
+            ...prev,
+            [campo]: valor
+        }));
     };
 
-        const handleSubmit = async (formData: { idVoluntario: number; cpf: string, nome: string; sobrenome: string; dataNascimento: string; endereco: string; email: string; telefone: string; senha: string; }) => {
-            const formDataToSend = {
-                 ...formData,
-                 dataNascimento: formData.dataNascimento ? 
-                    new Date(formData.dataNascimento) : undefined
-}
+    console.log("ID enviado:", formData.idVoluntario);
 
-            const resposta = await VoluntarioRequests.enviarFormularioAtualizacaoVoluntario(formDataToSend);
-            if (resposta) {
-                alert('Voluntario cadastrado com sucesso.');
-            } else {
-                alert('Erro ao atualizar voluntario.');
-            }
+    const handleSubmit = async (e: React.FormEvent) => {
+        e.preventDefault();
+
+        const formDataToSend = {
+            ...formData,
+            dataNascimento: formData.dataNascimento
+                ? new Date(formData.dataNascimento)
+                : undefined
+        };
+
+        const resposta = await VoluntarioRequests.enviarFormularioAtualizacaoVoluntario(formDataToSend);
+
+        if (resposta) {
+            alert("Voluntário atualizado com sucesso!");
+            navigate("/voluntarios"); // <-- REDIRECIONA PARA A TABELA
+        } else {
+            alert("Erro ao atualizar voluntário.");
         }
+    };
 
-    return(
-        <section className={estilo['sec-form-voluntario']}>
-            <h1>Atualizar Voluntario</h1>
-            <form action="post" onSubmit={(e) => { e.preventDefault(); handleSubmit(formData); }}
-                className={estilo['form-voluntario']}
-            >
-                <div className={estilo['input-group']}>
-                    <label htmlFor="">
+    return (
+        <section className={estilo["sec-form-voluntario"]}>
+            <h1>Atualizar Voluntário</h1>
+
+            <form className={estilo["form-voluntario"]} onSubmit={handleSubmit}>
+
+                <div className={estilo["input-group"]}>
+                    <label>
                         Nome
                         <input
                             type="text"
-                            name="nome"
-                            id="nome"
                             value={formData.nome}
                             required
                             minLength={3}
@@ -81,12 +96,10 @@ function UpdateVoluntario({ idVoluntario }: { idVoluntario: number }): JSX.Eleme
                         />
                     </label>
 
-                    <label htmlFor="">
+                    <label>
                         Sobrenome
                         <input
                             type="text"
-                            name="sobrenome"
-                            id="sobrenome"
                             value={formData.sobrenome}
                             required
                             minLength={3}
@@ -95,88 +108,75 @@ function UpdateVoluntario({ idVoluntario }: { idVoluntario: number }): JSX.Eleme
                     </label>
                 </div>
 
-                <div className={estilo['input-group']}>
-                    <label htmlFor="">
+                <div className={estilo["input-group"]}>
+                    <label>
                         Data de Nascimento
                         <input
                             type="date"
-                            name="dataNascimento"
-                            id="dataNascimento"
                             value={formData.dataNascimento}
                             onChange={(e) => handleChange("dataNascimento", e.target.value)}
                         />
                     </label>
 
-                    <label htmlFor="">
+                    <label>
                         Telefone
                         <input
                             type="text"
-                            name="telefone"
-                            id="telefone"
                             value={formData.telefone}
                             minLength={10}
                             maxLength={13}
                             onChange={(e) => handleChange("telefone", e.target.value)}
                         />
                     </label>
-                    <label htmlFor="">
+
+                    <label>
                         CPF
                         <input
                             type="text"
-                            name="cpf"
-                            id="cpf"
                             value={formData.cpf}
-                            minLength={10}
-                            maxLength={13}
+                            minLength={11}
+                            maxLength={11}
                             onChange={(e) => handleChange("cpf", e.target.value)}
                         />
                     </label>
                 </div>
 
-                <div className={estilo['input-group']}>
-                    <label htmlFor="">
+                <div className={estilo["input-group"]}>
+                    <label>
                         Endereço
                         <input
                             type="text"
-                            name="endereco"
-                            id="endereco"
                             value={formData.endereco}
                             minLength={6}
                             onChange={(e) => handleChange("endereco", e.target.value)}
                         />
                     </label>
 
-                    <label htmlFor="">
+                    <label>
                         E-mail
                         <input
                             type="email"
-                            name="email"
-                            id="email"
                             value={formData.email}
                             minLength={11}
                             onChange={(e) => handleChange("email", e.target.value)}
                         />
                     </label>
 
-                    <label htmlFor="">
+                    <label>
                         Senha
                         <input
                             type="password"
-                            name="senha"
-                            id="senha"
                             value={formData.senha}
-                            minLength={11}
+                            minLength={6}
                             onChange={(e) => handleChange("senha", e.target.value)}
                         />
                     </label>
-                    
                 </div>
+
                 <input type="submit" value="ENVIAR" />
             </form>
-        </section>        
-        
+        </section>
     );
 }
-
 
 export default UpdateVoluntario;
